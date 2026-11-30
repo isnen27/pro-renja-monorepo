@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import {
   UserPlus,
@@ -14,7 +14,10 @@ import {
   Eye,
   EyeOff,
   Sparkles,
-  Info
+  Info,
+  ChevronDown,
+  Search,
+  Check
 } from "lucide-react";
 import {
   getStoredUsers,
@@ -31,11 +34,28 @@ export default function TambahPenggunaPage() {
   const [nip, setNip] = useState("");
   const [jabatan, setJabatan] = useState("");
   const [unitKerja, setUnitKerja] = useState(DAFTAR_UNIT_KERJA_PPATK[0]?.labelLengkap || "");
+  const [isUnitDropdownOpen, setIsUnitDropdownOpen] = useState(false);
+  const [unitSearch, setUnitSearch] = useState("");
+  const unitDropdownRef = useRef<HTMLDivElement>(null);
+
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [status, setStatus] = useState<"Online" | "Offline">("Offline");
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+
+  // Tutup dropdown ketika klik di luar
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (unitDropdownRef.current && !unitDropdownRef.current.contains(event.target as Node)) {
+        setIsUnitDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   const handlePilihRekomendasiJabatan = (jbt: string) => {
     setJabatan(jbt);
@@ -219,32 +239,88 @@ export default function TambahPenggunaPage() {
           </div>
 
           {/* Kolom Unit Kerja */}
-          <div className="w-full min-w-0">
+          <div className="w-full min-w-0" ref={unitDropdownRef}>
             <label className="text-xs font-bold text-[var(--text)] block mb-1.5">
               Unit Kerja PPATK <span className="text-red-500">*</span>
             </label>
-            <div className="w-full max-w-full">
-              <select
-                value={unitKerja}
-                onChange={(e) => setUnitKerja(e.target.value)}
-                className="w-full max-w-full truncate text-xs font-semibold px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none cursor-pointer"
-                title={unitKerja}
+            <div className="relative w-full max-w-full">
+              {/* Tombol Pemicu Dropdown Kustom */}
+              <button
+                type="button"
+                onClick={() => setIsUnitDropdownOpen(!isUnitDropdownOpen)}
+                className="w-full flex items-center justify-between text-left text-xs font-semibold px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none cursor-pointer transition-all shadow-2xs"
               >
-                {DAFTAR_UNIT_KERJA_PPATK.map((u) => {
-                  // Batasi panjang teks label pada tag option agar tidak meluap melewati layar/topbar
-                  const displayLabel =
-                    u.labelLengkap.length > 55
-                      ? `${u.labelLengkap.slice(0, 52)}...`
-                      : u.labelLengkap;
-                  return (
-                    <option key={u.kode} value={u.labelLengkap} title={u.labelLengkap}>
-                      {displayLabel}
-                    </option>
-                  );
-                })}
-              </select>
+                <div className="flex items-center gap-2 truncate pr-2">
+                  <Building2 className="w-4 h-4 text-indigo-600 flex-shrink-0" />
+                  <span className="truncate text-[var(--text)]">
+                    {unitKerja || "Pilih Unit Kerja PPATK..."}
+                  </span>
+                </div>
+                <ChevronDown
+                  className={`w-4 h-4 text-slate-400 flex-shrink-0 transition-transform duration-200 ${
+                    isUnitDropdownOpen ? "rotate-180 text-indigo-600" : ""
+                  }`}
+                />
+              </button>
+
+              {/* Menu Pilihan Dropdown Kustom: dibatasi max-height & overflow, tidak meluap ke topbar */}
+              {isUnitDropdownOpen && (
+                <div className="absolute left-0 right-0 top-full mt-1.5 z-40 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl p-2 space-y-2 animate-in fade-in zoom-in-95 duration-100">
+                  {/* Kolom Pencarian Cepat Unit Kerja */}
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      placeholder="Cari kode atau nama unit..."
+                      value={unitSearch}
+                      onChange={(e) => setUnitSearch(e.target.value)}
+                      className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      autoFocus
+                    />
+                  </div>
+
+                  {/* Daftar Opsi Terbatas Tinggi (max-h-56) & Rapi */}
+                  <div className="max-h-56 overflow-y-auto space-y-0.5 pr-1 divide-y divide-slate-100 dark:divide-slate-800/60">
+                    {DAFTAR_UNIT_KERJA_PPATK.filter(
+                      (u) =>
+                        u.kode.toLowerCase().includes(unitSearch.toLowerCase()) ||
+                        u.nama.toLowerCase().includes(unitSearch.toLowerCase()) ||
+                        u.labelLengkap.toLowerCase().includes(unitSearch.toLowerCase())
+                    ).map((u) => {
+                      const isSelected = unitKerja === u.labelLengkap;
+                      return (
+                        <div
+                          key={u.kode}
+                          onClick={() => {
+                            setUnitKerja(u.labelLengkap);
+                            setIsUnitDropdownOpen(false);
+                            setUnitSearch("");
+                          }}
+                          className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs cursor-pointer transition-colors ${
+                            isSelected
+                              ? "bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 font-bold"
+                              : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60"
+                          }`}
+                        >
+                          <div className="min-w-0 pr-2">
+                            <span className="font-bold block text-slate-900 dark:text-slate-100">
+                              {u.kode}
+                            </span>
+                            <span className="text-[11px] text-[var(--text-muted)] block truncate">
+                              {u.nama}
+                            </span>
+                          </div>
+                          {isSelected && (
+                            <Check className="w-4 h-4 text-indigo-600 flex-shrink-0" />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
-            <span className="text-[11px] text-[var(--text-muted)] mt-1 block truncate">
+            <span className="text-[11px] text-[var(--text-muted)] mt-1.5 block truncate">
               Pilihan: <span className="font-semibold text-slate-700 dark:text-slate-300">{unitKerja}</span>
             </span>
           </div>
