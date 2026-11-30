@@ -31,7 +31,9 @@ import {
   saveStoredUsers,
   DAFTAR_UNIT_KERJA_PPATK,
   isPejabatJabatan,
-  DAFTAR_PERAN
+  DAFTAR_PERAN,
+  PeranType,
+  validateRoles
 } from "../../data/userManagementData";
 
 export default function DaftarPenggunaPage() {
@@ -39,6 +41,7 @@ export default function DaftarPenggunaPage() {
   const [users, setUsers] = useState<UserAccount[]>(getStoredUsers);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterUnit, setFilterUnit] = useState("Semua");
+  const [filterPeran, setFilterPeran] = useState("Semua");
   const [filterStatus, setFilterStatus] = useState("Semua");
 
   // State Modal Detail (Read)
@@ -54,6 +57,12 @@ export default function DaftarPenggunaPage() {
   const [editPassword, setEditPassword] = useState("");
   const [editStatus, setEditStatus] = useState<"Online" | "Offline">("Offline");
   const [showEditPassword, setShowEditPassword] = useState(false);
+
+  // State Modal Kelola Hak Akses & Peran
+  const [selectedUserForRole, setSelectedUserForRole] = useState<UserAccount | null>(null);
+  const [tempRoles, setTempRoles] = useState<string[]>([]);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const [successToast, setSuccessToast] = useState<string | null>(null);
 
   // State Dialog Hapus
   const [deleteUser, setDeleteUser] = useState<UserAccount | null>(null);
@@ -101,11 +110,115 @@ export default function DaftarPenggunaPage() {
         u.unitKerja.toLowerCase().includes(searchQuery.toLowerCase());
 
       const matchUnit = filterUnit === "Semua" || u.unitKerja.includes(filterUnit);
+      const matchPeran = filterPeran === "Semua" || u.peran.includes(filterPeran);
       const matchStatus = filterStatus === "Semua" || u.status === filterStatus;
 
-      return matchSearch && matchUnit && matchStatus;
+      return matchSearch && matchUnit && matchPeran && matchStatus;
     });
-  }, [users, searchQuery, filterUnit, filterStatus, isCurrentSuperAdmin]);
+  }, [users, searchQuery, filterUnit, filterPeran, filterStatus, isCurrentSuperAdmin]);
+
+  // Handle Buka Modal Edit Peran Langsung
+  const handleOpenEditPeran = (u: UserAccount) => {
+    setSelectedUserForRole(u);
+    setTempRoles([...u.peran]);
+    setValidationError(null);
+  };
+
+  // Toggle Checkbox Peran dengan Aturan Bisnis & Segregation of Duties (SoD)
+  const handleToggleRole = (role: PeranType) => {
+    if (!selectedUserForRole) return;
+    setValidationError(null);
+
+    const isCurrentlyChecked = tempRoles.includes(role);
+    let nextRoles: string[] = [];
+
+    if (isCurrentlyChecked) {
+      nextRoles = tempRoles.filter((r) => r !== role);
+      if (nextRoles.length === 0) {
+        setValidationError("Pengguna wajib memiliki minimal 1 (satu) peran aktif.");
+        return;
+      }
+    } else {
+      // Validasi 1: Super Admin hanya untuk Isnen Hadi Al Ghozali dengan NIP 199002272012101003
+      const isSuperAdminAllowed =
+        (selectedUserForRole.nip && selectedUserForRole.nip.trim() === "199002272012101003") ||
+        (selectedUserForRole.nama && selectedUserForRole.nama.trim().toLowerCase() === "isnen hadi al ghozali");
+
+      if (role === "Super Admin" && !isSuperAdminAllowed) {
+        setValidationError("Peran 'Super Admin' hanya dapat disematkan khusus pada user 'Isnen Hadi Al Ghozali' dengan NIP 199002272012101003.");
+        return;
+      }
+
+      // Validasi 2: Operator & Approver tidak dapat disematkan bersamaan
+      const isOperator = role === "Operator Eselon I" || role === "Operator Eselon II";
+      const isApprover = role === "Approver Eselon I" || role === "Approver Eselon II";
+
+      if (isOperator) {
+        const hasApprover = tempRoles.some((r) => r === "Approver Eselon I" || r === "Approver Eselon II");
+        if (hasApprover) {
+          setValidationError(
+            "Pemisahan Tugas (Segregation of Duties): Peran 'Operator' dan 'Approver' tidak dapat disematkan pada pengguna yang sama secara bersamaan."
+          );
+          return;
+        }
+      }
+
+      if (isApprover) {
+        const hasOperator = tempRoles.some((r) => r === "Operator Eselon I" || r === "Operator Eselon II");
+        if (hasOperator) {
+          setValidationError(
+            "Pemisahan Tugas (Segregation of Duties): Peran 'Operator' dan 'Approver' tidak dapat disematkan pada pengguna yang sama secara bersamaan."
+          );
+          return;
+        }
+      }
+
+      nextRoles = [...tempRoles, role];
+    }
+
+    const val = validateRoles(selectedUserForRole.nama, nextRoles, selectedUserForRole.nip);
+    if (!val.valid) {
+      setValidationError(val.message || "Kombinasi peran tidak valid.");
+      return;
+    }
+
+    setTempRoles(nextRoles);
+  };
+
+  // Simpan Peran
+  const handleSavePeran = () => {
+    if (!selectedUserForRole) return;
+
+    if (tempRoles.length === 0) {
+      setValidationError("Pengguna wajib memiliki minimal 1 peran aktif.");
+      return;
+    }
+
+    const val = validateRoles(selectedUserForRole.nama, tempRoles, selectedUserForRole.nip);
+    if (!val.valid) {
+      setValidationError(val.message || "Kombinasi peran tidak valid.");
+      return;
+    }
+
+    const updated = users.map((u) => {
+      if (u.id === selectedUserForRole.id) {
+        return {
+          ...u,
+          peran: tempRoles,
+        };
+      }
+      return u;
+    });
+
+    setUsers(updated);
+    saveStoredUsers(updated);
+    setSuccessToast(`Hak akses & peran untuk ${selectedUserForRole.nama} berhasil diperbarui.`);
+    setSelectedUserForRole(null);
+
+    setTimeout(() => {
+      setSuccessToast(null);
+    }, 3000);
+  };
 
   // Handle Buka Modal Edit
   const handleOpenEdit = (user: UserAccount) => {
@@ -194,51 +307,68 @@ export default function DaftarPenggunaPage() {
         </div>
       </div>
 
-      {/* Filter & Pencarian */}
-      <div className="aksi-card p-4 flex flex-col md:flex-row gap-3 items-center justify-between">
-        <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder="Cari nama, NIP, jabatan, atau unit..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
-          <div className="flex items-center gap-1.5 text-xs">
-            <Filter className="w-3.5 h-3.5 text-slate-400" />
-            <span className="text-[var(--text-muted)] font-medium">Unit:</span>
-            <select
-              value={filterUnit}
-              onChange={(e) => setFilterUnit(e.target.value)}
-              className="text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5 focus:outline-none"
-            >
-              <option value="Semua">Semua Unit Kerja</option>
-              {DAFTAR_UNIT_KERJA_PPATK.map((u) => (
-                <option key={u.kode} value={u.kode}>
-                  {u.kode}
-                </option>
-              ))}
-            </select>
+        {/* Filter & Pencarian */}
+        <div className="aksi-card p-4 flex flex-col md:flex-row gap-3 items-center justify-between">
+          <div className="relative w-full md:w-80">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder="Cari nama, NIP, jabatan, atau unit..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-9 pr-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs">
-            <span className="text-[var(--text-muted)] font-medium">Status:</span>
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              className="text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5 focus:outline-none"
-            >
-              <option value="Semua">Semua Status</option>
-              <option value="Online">Online</option>
-              <option value="Offline">Offline</option>
-            </select>
+          <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+            <div className="flex items-center gap-1.5 text-xs">
+              <Filter className="w-3.5 h-3.5 text-slate-400" />
+              <span className="text-[var(--text-muted)] font-medium">Unit:</span>
+              <select
+                value={filterUnit}
+                onChange={(e) => setFilterUnit(e.target.value)}
+                className="text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5 focus:outline-none"
+              >
+                <option value="Semua">Semua Unit Kerja</option>
+                {DAFTAR_UNIT_KERJA_PPATK.map((u) => (
+                  <option key={u.kode} value={u.kode}>
+                    {u.kode}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex items-center gap-1.5 text-xs">
+              <Shield className="w-3.5 h-3.5 text-slate-400" />
+              <span className="text-[var(--text-muted)] font-medium">Peran:</span>
+              <select
+                value={filterPeran}
+                onChange={(e) => setFilterPeran(e.target.value)}
+                className="text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5 focus:outline-none"
+              >
+                <option value="Semua">Semua Peran</option>
+                {DAFTAR_PERAN.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex items-center gap-1.5 text-xs">
+              <span className="text-[var(--text-muted)] font-medium">Status:</span>
+              <select
+                value={filterStatus}
+                onChange={(e) => setFilterStatus(e.target.value)}
+                className="text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5 focus:outline-none"
+              >
+                <option value="Semua">Semua Status</option>
+                <option value="Online">Online</option>
+                <option value="Offline">Offline</option>
+              </select>
+            </div>
           </div>
         </div>
-      </div>
 
       {/* Tabel Pengguna */}
       <div className="aksi-card overflow-hidden">
@@ -292,7 +422,7 @@ export default function DaftarPenggunaPage() {
                         </span>
                       </td>
                       <td className="py-3 px-3">
-                        <div className="flex flex-wrap gap-1 max-w-xs">
+                        <div className="flex flex-wrap items-center gap-1.5 max-w-xs">
                           {u.peran && u.peran.length > 0 ? (
                             u.peran.map((p) => (
                               <span
@@ -313,6 +443,14 @@ export default function DaftarPenggunaPage() {
                           ) : (
                             <span className="text-[10px] text-slate-400 italic">Belum disematkan</span>
                           )}
+                          <button
+                            onClick={() => handleOpenEditPeran(u)}
+                            title="Kelola & Sesuaikan Hak Akses / Peran"
+                            className="inline-flex items-center gap-1 text-[10px] font-bold text-purple-700 hover:text-purple-900 bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/60 dark:text-purple-300 dark:hover:bg-purple-900/60 px-2 py-0.5 rounded-md border border-purple-200 dark:border-purple-800 transition-colors cursor-pointer"
+                          >
+                            <Shield className="w-3 h-3" />
+                            <span>Ubah Peran</span>
+                          </button>
                         </div>
                       </td>
                       <td className="py-3 px-3 text-center">
@@ -345,10 +483,19 @@ export default function DaftarPenggunaPage() {
                             <Eye className="w-3.5 h-3.5" />
                           </button>
 
+                          {/* Tombol Edit Peran */}
+                          <button
+                            onClick={() => handleOpenEditPeran(u)}
+                            title="Kelola Hak Akses & Peran (Role Management)"
+                            className="p-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 transition-colors cursor-pointer"
+                          >
+                            <Shield className="w-3.5 h-3.5" />
+                          </button>
+
                           {/* Tombol Edit */}
                           <button
                             onClick={() => handleOpenEdit(u)}
-                            title="Edit Data User (Kecuali Peran)"
+                            title="Edit Data Profil Pengguna"
                             className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 transition-colors cursor-pointer"
                           >
                             <Edit className="w-3.5 h-3.5" />
@@ -594,18 +741,32 @@ export default function DaftarPenggunaPage() {
                 </select>
               </div>
 
-              {/* Peringatan: Peran & Wewenang Terkunci */}
-              <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-300 flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold">Peran & Wewenang Tidak Dapat Diedit di Sini:</span>
-                  <p className="mt-0.5">
-                    Peran pengguna saat ini ({editUser.peran.join(", ")}). Perubahan peran dan wewenang pengguna hanya dapat dilakukan secara aman melalui submenu{" "}
-                    <Link to="/admin/peran" className="underline font-bold text-indigo-700 dark:text-indigo-300">
-                      Hak Akses & Peran
-                    </Link>.
-                  </p>
+              {/* Kelola Peran Terpadu */}
+              <div className="p-3.5 rounded-2xl bg-purple-50/70 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 text-[11px] text-purple-900 dark:text-purple-300 flex items-start justify-between gap-3">
+                <div className="flex items-start gap-2">
+                  <Shield className="w-4 h-4 text-purple-600 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold">Peran & Hak Akses Pengguna:</span>
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {editUser.peran.map((p) => (
+                        <span key={p} className="badge badge-primary text-[10px] bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200 border-none">
+                          {p}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const u = editUser;
+                    setEditUser(null);
+                    handleOpenEditPeran(u);
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-[10px] whitespace-nowrap cursor-pointer transition-all shadow-xs"
+                >
+                  Ubah Hak Akses & Peran
+                </button>
               </div>
 
               <div className="pt-2 flex justify-end gap-2 border-t border-[var(--border)]">
@@ -661,6 +822,124 @@ export default function DaftarPenggunaPage() {
                 className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-md shadow-red-600/30 transition-all cursor-pointer"
               >
                 Hapus Pengguna
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Toast Notifikasi Sukses */}
+      {successToast && (
+        <div className="fixed bottom-6 right-6 z-50 bg-emerald-600 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-bold animate-in fade-in slide-in-from-bottom-4">
+          <CheckCircle2 className="w-4 h-4 text-white" />
+          <span>{successToast}</span>
+        </div>
+      )}
+
+      {/* ── MODAL 4: KELOLA HAK AKSES & PERAN TERPADU ────────────────────── */}
+      {selectedUserForRole && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white dark:bg-slate-900 border border-[var(--border)] rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150 my-8">
+            <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
+              <div className="flex items-center gap-2">
+                <span className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950 text-purple-600">
+                  <Shield className="w-5 h-5" />
+                </span>
+                <div>
+                  <h3 className="font-bold text-base text-[var(--text)]">Kelola Hak Akses & Peran</h3>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    {selectedUserForRole.nama} (NIP: {selectedUserForRole.nip})
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setSelectedUserForRole(null)}
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Alert Validasi Error */}
+            {validationError && (
+              <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-700 dark:text-red-300 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
+                <span className="leading-relaxed">{validationError}</span>
+              </div>
+            )}
+
+            <div className="space-y-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-[var(--text)]">Pilih Hak Akses / Peran Sistem:</span>
+                <span className="text-slate-400 font-semibold">{tempRoles.length} Peran Terpilih</span>
+              </div>
+
+              {/* Pilihan Peran Checkbox (Super Admin hanya muncul pada Isnen Hadi Al Ghozali ID 199002272012101003) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-72 overflow-y-auto pr-1">
+                {DAFTAR_PERAN.filter((role) => {
+                  if (role === "Super Admin") {
+                    const isTargetSuperAdmin =
+                      (selectedUserForRole.nip && selectedUserForRole.nip.trim() === "199002272012101003") ||
+                      (selectedUserForRole.nama && selectedUserForRole.nama.trim().toLowerCase() === "isnen hadi al ghozali");
+                    return isTargetSuperAdmin;
+                  }
+                  return true;
+                }).map((role) => {
+                  const isChecked = tempRoles.includes(role);
+
+                  return (
+                    <div
+                      key={role}
+                      onClick={() => handleToggleRole(role)}
+                      className={`p-3 rounded-xl border text-xs transition-all flex items-start gap-2.5 cursor-pointer select-none ${
+                        isChecked
+                          ? "bg-purple-50/80 dark:bg-purple-950/50 border-purple-400 shadow-xs"
+                          : "bg-white dark:bg-slate-900 border-[var(--border)] hover:bg-[var(--accent)]/30"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => {}}
+                        className="mt-0.5 rounded text-purple-600 focus:ring-purple-500 cursor-pointer"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <span className="font-bold text-[var(--text)] block truncate">
+                          {role}
+                        </span>
+                        {isChecked && (
+                          <span className="text-[10px] text-purple-600 font-semibold block mt-0.5">
+                            Aktif
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Catatan Ketentuan SoD */}
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-[11px] text-[var(--text-muted)] space-y-1">
+                <span className="font-bold text-[var(--text)]">Catatan Kepatuhan Peran (SoD):</span>
+                <p>• Peran Operator & Approver tidak dapat disematkan bersamaan pada pegawai yang sama.</p>
+                <p>• Pengguna dapat memiliki lebih dari 1 peran teknis (misal: BINCANG + Tim Perencanaan).</p>
+              </div>
+            </div>
+
+            <div className="pt-2 flex justify-end gap-2 border-t border-[var(--border)]">
+              <button
+                type="button"
+                onClick={() => setSelectedUserForRole(null)}
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold text-[var(--text)] transition-colors cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={handleSavePeran}
+                className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-md shadow-purple-600/30 transition-all cursor-pointer flex items-center gap-1.5"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Simpan Perubahan Peran</span>
               </button>
             </div>
           </div>

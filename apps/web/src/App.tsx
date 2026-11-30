@@ -150,7 +150,7 @@ export default function App() {
             {/* Administrasi & Pengguna */}
             <Route path="/admin/pengguna" element={<DaftarPenggunaPage />} />
             <Route path="/admin/pengguna/tambah" element={<TambahPenggunaPage />} />
-            <Route path="/admin/peran" element={<HakAksesPeranPage />} />
+            <Route path="/admin/peran" element={<Navigate to="/admin/pengguna" replace />} />
             <Route path="/admin/notifikasi" element={<KelolaNotifikasiPage />} />
 
             {/* Seluruh sub-modul perencanaan, penganggaran, monev, referensi, dan administrasi */}

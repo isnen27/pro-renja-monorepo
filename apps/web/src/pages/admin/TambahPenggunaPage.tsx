@@ -223,20 +223,29 @@ export default function TambahPenggunaPage() {
             <label className="text-xs font-bold text-[var(--text)] block mb-1.5">
               Unit Kerja PPATK <span className="text-red-500">*</span>
             </label>
-            <select
-              value={unitKerja}
-              onChange={(e) => setUnitKerja(e.target.value)}
-              className="w-full max-w-full truncate text-xs font-semibold px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none cursor-pointer"
-              title={unitKerja}
-            >
-              {DAFTAR_UNIT_KERJA_PPATK.map((u) => (
-                <option key={u.kode} value={u.labelLengkap}>
-                  {u.labelLengkap}
-                </option>
-              ))}
-            </select>
-            <span className="text-[11px] text-[var(--text-muted)] mt-1 block">
-              Pilihan sesuai master data resmi Submenu Unit Kerja PPATK (16 Unit Eselon II dan 4 Deputi/Sestama).
+            <div className="w-full max-w-full">
+              <select
+                value={unitKerja}
+                onChange={(e) => setUnitKerja(e.target.value)}
+                className="w-full max-w-full truncate text-xs font-semibold px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none cursor-pointer"
+                title={unitKerja}
+              >
+                {DAFTAR_UNIT_KERJA_PPATK.map((u) => {
+                  // Batasi panjang teks label pada tag option agar tidak meluap melewati layar/topbar
+                  const displayLabel =
+                    u.labelLengkap.length > 55
+                      ? `${u.labelLengkap.slice(0, 52)}...`
+                      : u.labelLengkap;
+                  return (
+                    <option key={u.kode} value={u.labelLengkap} title={u.labelLengkap}>
+                      {displayLabel}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+            <span className="text-[11px] text-[var(--text-muted)] mt-1 block truncate">
+              Pilihan: <span className="font-semibold text-slate-700 dark:text-slate-300">{unitKerja}</span>
             </span>
           </div>
 
@@ -304,7 +313,7 @@ export default function TambahPenggunaPage() {
             <div>
               <span className="font-bold text-[var(--text)]">Pengaturan Hak Akses & Peran:</span>
               <p className="mt-0.5 leading-relaxed">
-                Pengguna baru akan diberikan peran awal <b>Operator Eselon II</b>. Penambahan atau penyesuaian peran multi-role (seperti BINCANG, Tim Perencanaan, Approver, dll.) dapat dilakukan di submenu <Link to="/admin/peran" className="underline font-bold text-indigo-600 dark:text-indigo-400">Hak Akses & Peran</Link>.
+                Pengguna baru akan diberikan peran awal <b>Operator Eselon II</b>. Penambahan atau penyesuaian peran multi-role (seperti BINCANG, Tim Perencanaan, Approver, dll.) dapat langsung dikelola pada submenu <Link to="/admin/pengguna" className="underline font-bold text-indigo-600 dark:text-indigo-400">Daftar Pengguna & Role</Link>.
               </p>
             </div>
           </div>
