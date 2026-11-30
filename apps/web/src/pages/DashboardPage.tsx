@@ -55,16 +55,16 @@ interface UnitOption {
   realisasiPersen: number; // % Serapan
 }
 
-// Master 16 Unit Kerja Eselon II dengan data struktur resmi
-const DAFTAR_UNIT_KERJA: UnitOption[] = unitKerjaData.map((u) => {
+// Master Daftar Unit Kerja PPATK (Eselon I & Eselon II) dengan data struktur resmi
+const DAFTAR_UNIT_KERJA: UnitOption[] = DAFTAR_UNIT_KERJA_PPATK.map((u) => {
   return {
-    kode: u.singkatan,
+    kode: u.kode,
     nama: u.nama,
-    cluster: u.subcluster,
+    cluster: (u as any).cluster || (u as any).subcluster || "PPATK",
     paguDipa: 0,
     targetOutput: "Belum ada target kinerja",
     namaPimpinan: "-",
-    jabatan: `Kepala / Direktur ${u.nama}`,
+    jabatan: `Pimpinan ${u.nama}`,
     realisasiPersen: 0
   };
 });
@@ -138,7 +138,7 @@ export default function DashboardPage() {
   const userUnitKode = useMemo(() => {
     if (authProfile && authProfile.unitKerja) {
       const ukStr = authProfile.unitKerja;
-      // 1. Cek dari prefix kode (contoh: "PATIH - Pusat Pendidikan...")
+      // 1. Cek dari prefix kode (contoh: "PATIH - Pusat Pendidikan..." atau "SETIA - Sekretariat Utama (Eselon I)")
       const prefix = ukStr.split(" - ")[0].trim();
       const matchPrefix = DAFTAR_UNIT_KERJA.find((u) => u.kode === prefix);
       if (matchPrefix) return matchPrefix.kode;
@@ -151,18 +151,34 @@ export default function DashboardPage() {
       );
       if (matchNama) return matchNama.kode;
     }
-    return "PATIH";
+    return "SETIA";
   }, [authProfile]);
 
   // 2. Unit Kerja Aktif
   const [selectedUnitKode, setSelectedUnitKode] = useState<string>(() => {
+    // Jika bukan privileged role, prioritaskan unit kerja resmi user
     try {
+      const authStr = localStorage.getItem("aksi_auth_user");
+      if (authStr) {
+        const u = JSON.parse(authStr);
+        if (u.unitKerja) {
+          const prefix = u.unitKerja.split(" - ")[0].trim();
+          const matchPrefix = DAFTAR_UNIT_KERJA.find((item) => item.kode === prefix);
+          if (matchPrefix) return matchPrefix.kode;
+          const matchNama = DAFTAR_UNIT_KERJA.find(
+            (item) =>
+              u.unitKerja.toLowerCase().includes(item.nama.toLowerCase()) ||
+              item.nama.toLowerCase().includes(u.unitKerja.toLowerCase())
+          );
+          if (matchNama) return matchNama.kode;
+        }
+      }
       const saved = localStorage.getItem("renja_e2_active_unit");
       if (saved && DAFTAR_UNIT_KERJA.some(u => u.kode === saved)) {
         return saved;
       }
     } catch {}
-    return "PATIH";
+    return "SETIA";
   });
 
   // Jika bukan role BINCANG, PEKA, atau Super Admin, kunci pilihan unit kerja sesuai unit kerja user
