@@ -150,78 +150,8 @@ export interface MonitoringItem {
   signed_doc_name?: string; // File name of uploaded TTD digital doc
 }
 
-// ─── Mock Initial Data Monitoring ─────────────────────────────────────────────
-const INITIAL_MONITORING_DATA: MonitoringItem[] = [
-  {
-    id: "hist_1",
-    unit_kerja: "Deputi TEGAS",
-    owner: "Operator",
-    kodifikasi: "D00",
-    tahap_status: "Pagu Indikatif",
-    rev_ke: 0,
-    status_histori_full: "D00 - Pagu Indikatif - Rev ke-0",
-    sumber: "D00",
-    tgl_revisi: "05-10-2026 08:30 WIB",
-    is_approved: false,
-    is_doc_uploaded: false,
-  },
-  {
-    id: "hist_2",
-    unit_kerja: "Deputi ASA",
-    owner: "Approver",
-    kodifikasi: "D01",
-    tahap_status: "Pagu Anggaran",
-    rev_ke: 1,
-    status_histori_full: "D01 - Pagu Anggaran - Rev ke-1",
-    sumber: "D00",
-    tgl_revisi: "05-10-2026 09:45 WIB",
-    is_approved: false,
-    is_doc_uploaded: true,
-    signed_doc_name: "Draft_Renja_Deputi_ASA_D01_Signed.pdf",
-  },
-  {
-    id: "hist_3",
-    unit_kerja: "Deputi PENGASUH",
-    owner: "BINCANG",
-    kodifikasi: "E00",
-    tahap_status: "Alokasi Anggaran",
-    rev_ke: 0,
-    status_histori_full: "E00 - Alokasi Anggaran - Rev ke-0",
-    sumber: "D01",
-    tgl_revisi: "05-10-2026 10:15 WIB",
-    is_approved: true,
-    tgl_approved: "05-10-2026 10:30 WIB",
-    approved_by: "Super Admin",
-    is_doc_uploaded: true,
-    signed_doc_name: "Renja_PENGASUH_E00_TTD_Digital.pdf",
-  },
-  {
-    id: "hist_4",
-    unit_kerja: "Deputi TEGAS",
-    owner: "Approver",
-    kodifikasi: "D01",
-    tahap_status: "Pagu Anggaran",
-    rev_ke: 1,
-    status_histori_full: "D01 - Pagu Anggaran - Rev ke-1",
-    sumber: "D00",
-    tgl_revisi: "05-10-2026 10:45 WIB",
-    is_approved: false,
-    is_doc_uploaded: false,
-  },
-  {
-    id: "hist_5",
-    unit_kerja: "Sekretariat Utama",
-    owner: "Operator",
-    kodifikasi: "E01",
-    tahap_status: "Alokasi Anggaran",
-    rev_ke: 1,
-    status_histori_full: "E01 - Alokasi Anggaran - Rev ke-1",
-    sumber: "E00",
-    tgl_revisi: "05-10-2026 11:00 WIB",
-    is_approved: false,
-    is_doc_uploaded: false,
-  },
-];
+// ─── Initial Data Monitoring (Kosong untuk input data riil pengguna) ───────────
+const INITIAL_MONITORING_DATA: MonitoringItem[] = [];
 
 const STORAGE_KEY_MONITORING = "renja_e1_monitoring_list";
 

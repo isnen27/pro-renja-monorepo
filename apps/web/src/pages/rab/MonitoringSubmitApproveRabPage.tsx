@@ -44,59 +44,7 @@ export interface MonitoringItemRab {
   keterangan?: string;
 }
 
-const INITIAL_MONITORING_RAB: MonitoringItemRab[] = [
-  {
-    id: "hist_rab_1",
-    unit_kerja: "Pusat Pendidikan dan Pelatihan Anti Pencucian Uang dan Pencegahan Pendanaan Terorisme",
-    owner: "BINCANG",
-    kodifikasi: "G00",
-    tahap_status: "Angka Dasar",
-    rev_ke: 0,
-    status_histori_full: "G00 - Angka Dasar - Rev ke-0",
-    sumber: "G00",
-    tgl_revisi: "15-10-2026 10:00 WIB",
-    is_approved: true,
-    tgl_approved: "15-10-2026 14:30 WIB",
-    approved_by: "Super Admin",
-    is_doc_uploaded: true,
-    signed_doc_name: "RAB_Pusdiklat_AngkaDasar_G00_signed.pdf",
-    total_anggaran: 2216650000,
-    keterangan: "Penyusunan Angka Dasar Pusdiklat APUPPT TA 2027",
-  },
-  {
-    id: "hist_rab_2",
-    unit_kerja: "Direktorat Strategi dan Kerja Sama Internasional",
-    owner: "Operator",
-    kodifikasi: "B00",
-    tahap_status: "DIPA Awal",
-    rev_ke: 0,
-    status_histori_full: "B00 - DIPA Awal - Rev ke-0",
-    sumber: "B00",
-    tgl_revisi: "14-10-2026 11:20 WIB",
-    is_approved: false,
-    is_doc_uploaded: false,
-    total_anggaran: 1250000000,
-    keterangan: "Penganggaran Kerjasama FATF & Forum Bilateral",
-  },
-  {
-    id: "hist_rab_3",
-    unit_kerja: "Pusat Teknologi Informasi",
-    owner: "BINCANG",
-    kodifikasi: "A01",
-    tahap_status: "Usulan Revisi DIPA",
-    rev_ke: 1,
-    status_histori_full: "A01 - Usulan Revisi DIPA - Rev ke-1",
-    sumber: "B00",
-    tgl_revisi: "16-10-2026 16:45 WIB",
-    is_approved: true,
-    tgl_approved: "17-10-2026 09:15 WIB",
-    approved_by: "BINCANG",
-    is_doc_uploaded: true,
-    signed_doc_name: "RAB_Pustik_Revisi_Server_A01_signed.pdf",
-    total_anggaran: 3820000000,
-    keterangan: "Pergeseran Anggaran Infrastruktur Cloud & Security",
-  },
-];
+const INITIAL_MONITORING_RAB: MonitoringItemRab[] = [];
 
 function formatRupiah(num: number): string {
   return new Intl.NumberFormat("id-ID", {

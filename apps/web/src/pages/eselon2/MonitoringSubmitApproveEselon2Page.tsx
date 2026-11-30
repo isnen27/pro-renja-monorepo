@@ -501,51 +501,7 @@ export interface MonitoringItemE2 {
   signed_doc_name?: string;
 }
 
-const INITIAL_MONITORING_DATA_E2: MonitoringItemE2[] = [
-  {
-    id: "hist_e2_1",
-    unit_kerja: "Pusat Pendidikan dan Pelatihan APU PPT",
-    owner: "Operator",
-    kodifikasi: "D00",
-    tahap_status: "Pagu Indikatif",
-    rev_ke: 0,
-    status_histori_full: "D00 - Pagu Indikatif - Rev ke-0",
-    sumber: "D00",
-    tgl_revisi: "05-10-2026 08:30 WIB",
-    is_approved: false,
-    is_doc_uploaded: false,
-  },
-  {
-    id: "hist_e2_2",
-    unit_kerja: "Direktorat Pelaporan dan Pengawasan Kepatuhan",
-    owner: "Approver",
-    kodifikasi: "D01",
-    tahap_status: "Pagu Anggaran",
-    rev_ke: 1,
-    status_histori_full: "D01 - Pagu Anggaran - Rev ke-1",
-    sumber: "D00",
-    tgl_revisi: "05-10-2026 09:45 WIB",
-    is_approved: false,
-    is_doc_uploaded: true,
-    signed_doc_name: "Draft_Renja_Direktorat_Pelaporan_Signed.pdf",
-  },
-  {
-    id: "hist_e2_3",
-    unit_kerja: "Direktorat Analisis dan Pemeriksaan",
-    owner: "BINCANG",
-    kodifikasi: "E00",
-    tahap_status: "Alokasi Anggaran",
-    rev_ke: 0,
-    status_histori_full: "E00 - Alokasi Anggaran - Rev ke-0",
-    sumber: "D01",
-    tgl_revisi: "05-10-2026 10:15 WIB",
-    is_approved: true,
-    tgl_approved: "05-10-2026 10:30 WIB",
-    approved_by: "Super Admin",
-    is_doc_uploaded: true,
-    signed_doc_name: "Renja_Eselon2_Analisis_TTD_Digital.pdf",
-  },
-];
+const INITIAL_MONITORING_DATA_E2: MonitoringItemE2[] = [];
 
 const STORAGE_KEY_MONITORING_E2 = "renja_e2_monitoring_list";
 

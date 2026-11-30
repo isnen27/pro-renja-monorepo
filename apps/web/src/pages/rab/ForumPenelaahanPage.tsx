@@ -583,43 +583,21 @@ export default function ForumPenelaahanPage() {
   // ── State Catatan Penelaahan (Tim Penganggaran, Tim Perencanaan, Inspektorat & Penanda tangan Catatan Penelaahan) ──
   const defaultCatatanState: CatatanPenelaahanState = {
     penganggaran: {
-      pending: "• Kesesuaian SBM Uang Harian Konsinyering Luar Kota pada KRO Layanan Dukungan Manajemen telah diverifikasi.\n• Dokumen kelengkapan RAB operasional perkantoran telah dilampirkan.",
-      pendapat: "Alokasi anggaran belanja barang operasional dan modal telah sesuai dengan Standar Biaya Masukan (SBM) dan tidak melebihi batasan Standar Struktur Biaya (SSB).",
-      blokir: "Nihil. Seluruh akun belanja dibuka dan tidak ada pagu yang diberi tanda '@'/Blokir.",
+      pending: "",
+      pendapat: "",
+      blokir: "",
     },
     perencanaan: {
-      pending: "• Keterkaitan IKU Target Output Satuan Kerja dengan Renja Eselon II telah selaras.\n• Seluruh komponen belanja mendukung langsung Sasaran Strategis Organisasi PPATK TA 2027.",
-      pendapat: "Usulan program kerja dan target output relevan dan telah memenuhi indikator kinerja program prioritas nasional PPATK.",
-      blokir: "Nihil.",
+      pending: "",
+      pendapat: "",
+      blokir: "",
     },
     inspektorat: {
-      pending: "• Kelengkapan TOR/KAK dan analisis standar harga satuan belanja modal telah diverifikasi.\n• Rekomendasi tindak lanjut LHP tahun anggaran sebelumnya telah dipenuhi oleh Unit Kerja.",
-      pendapat: "Secara administratif dan prinsip akuntabilitas pengelolaan anggaran negara telah memenuhi ketentuan peraturan perundang-undangan.",
-      blokir: "Nihil.",
+      pending: "",
+      pendapat: "",
+      blokir: "",
     },
-    penandatangan: [
-      {
-        id: "ttd-1",
-        nama: "SUKRASNO",
-        nip: "197701012000011001",
-        instansi: "Tim Penganggaran",
-        jabatan: "Ketua Tim Penelaah Penganggaran",
-      },
-      {
-        id: "ttd-2",
-        nama: "NOOR ANDRINI WURYANDARI",
-        nip: "198003152005022001",
-        instansi: "Tim Perencanaan",
-        jabatan: "Koordinator Perencanaan Makro",
-      },
-      {
-        id: "ttd-3",
-        nama: "INSPEKTUR PPATK",
-        nip: "197508201999031002",
-        instansi: "Inspektorat",
-        jabatan: "Pengawas Internal (APIP)",
-      },
-    ],
+    penandatangan: [],
   };
 
   const [catatanData, setCatatanData] = useState<CatatanPenelaahanState>(() => {
@@ -819,90 +797,17 @@ export default function ForumPenelaahanPage() {
   };
 
   // Dokumen yang pernah diupload ke forum (Panduan4: tombol Dokumen)
-  const [uploadedDocuments, setUploadedDocuments] = useState<AttachedDocument[]>([
-    {
-      id: "doc-1",
-      name: "SPT-PPATK-TA2027.pdf",
-      size: "1.2 MB",
-      uploadedBy: "ISNEN HADI",
-      time: "16 Okt 2026 09:10 WIB",
-    },
-    {
-      id: "doc-2",
-      name: "KAK_Konsinyering_Perjadin_2027.xlsx",
-      size: "3.8 MB",
-      uploadedBy: "KAMANTO PUJIONO",
-      time: "16 Okt 2026 11:40 WIB",
-    },
-    {
-      id: "doc-3",
-      name: "ADK_07801_Alokasi2027_Final.zip",
-      size: "5.4 MB",
-      uploadedBy: "SUKRASNO",
-      time: "16 Okt 2026 14:40 WIB",
-    },
-  ]);
+  // Dokumen yang diunggah ke forum penelaahan (Kosong untuk upload dokumen riil)
+  const [uploadedDocuments, setUploadedDocuments] = useState<AttachedDocument[]>([]);
 
-  // Threads list percakapan penelaahan
-  const [threads, setThreads] = useState<CommentThread[]>([
-    {
-      id: 16,
-      author: "SUKRASNO",
-      authorRole: "Tim Penganggaran",
-      authorId: "aprdja_630931_197701012000011001",
-      roleBadge: "Tim Penganggaran",
-      time: "Kamis, 16 Oktober 2026 09:15 WIB",
-      content:
-        "Selamat pagi Bapak/Ibu Penelaah dari Tim Perencanaan dan PPATK.\n\nBerdasarkan data RKAKL PPATK 2027 yang diupload di forum ini, terpantau masih terdapat 3 KRO yang belum memenuhi kriteria Standar Struktur Biaya (SSB) dimana komponen pendukungnya melebihi ambang batas kewajaran. Mohon tanggapan dan penyesuaian pada KRO terkait.",
-      attachments: [
-        {
-          id: "att-16",
-          name: "Catatan_Telaah_SSB_PPATK.pdf",
-          size: "450 KB",
-          uploadedBy: "SUKRASNO",
-          time: "16 Okt 2026 09:15 WIB",
-        },
-      ],
-    },
-    {
-      id: 17,
-      author: "KAMANTO PUJIONO",
-      authorRole: "Unit Kerja",
-      authorId: "ppatk_198205142006041002",
-      roleBadge: "Unit Kerja (Biro Perencanaan)",
-      time: "Kamis, 16 Oktober 2026 11:42 WIB",
-      replyTo: {
-        id: 16,
-        author: "SUKRASNO",
-        contentSummary: "Selamat pagi Bapak/Ibu Penelaah...",
-      },
-      content:
-        "Yth. Tim Penganggaran & Tim Perencanaan,\n\nTerima kasih atas catatan telaahnya. Kami telah melakukan relokasi akun belanja pendukung ke komponen utama pada Program 078.01.BE (Pencegahan & Pemberantasan TPPU) serta memperbarui rincian kertas kerja konsinyering dan perjalanan dinas. Mohon berkenan diteliti kembali pada berkas terlampir.",
-      attachments: [
-        {
-          id: "att-17",
-          name: "Revisi_KertasKerja_Konsinyering_Perjadin.xlsx",
-          size: "2.1 MB",
-          uploadedBy: "KAMANTO PUJIONO",
-          time: "16 Okt 2026 11:42 WIB",
-        },
-      ],
-    },
-    {
-      id: 18,
-      author: "SUKRASNO",
-      authorRole: "Tim Penganggaran",
-      authorId: "aprdja_630931_197701012000011001",
-      roleBadge: "Tim Penganggaran",
-      time: "Kamis, 16 Oktober 2026 02:43 PM WIB",
-      replyTo: {
-        id: 17,
-        author: "KAMANTO PUJIONO",
-      },
-      content:
-        "Terima kasih Pak. Alhamdulillah seluruh KRO PPATK pada data RKAKL 2027 telah memenuhi kriteria SSB (tidak ada yang merah).\n\nSekali lagi terima kasih atas kerjasamanya.",
-    },
-  ]);
+  // Threads list percakapan penelaahan (Kosong untuk input data riil forum)
+  const [threads, setThreads] = useState<CommentThread[]>(() => {
+    try {
+      const saved = localStorage.getItem(`rab_forum_threads_${ukSingkatan}`);
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return [];
+  });
 
   // Reply state
   const [replyingTo, setReplyingTo] = useState<CommentThread | null>(null);

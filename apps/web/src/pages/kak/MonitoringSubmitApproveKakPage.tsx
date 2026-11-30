@@ -52,72 +52,7 @@ export interface MonitoringItemKak {
   total_anggaran?: number;
 }
 
-const INITIAL_MONITORING_KAK: MonitoringItemKak[] = [
-  {
-    id: "hist_kak_1",
-    unit_kerja: "Pusat Pendidikan dan Pelatihan Anti Pencucian Uang dan Pencegahan Pendanaan Terorisme",
-    owner: "Operator",
-    kodifikasi: "B00",
-    tahap_status: "DIPA Awal",
-    rev_ke: 0,
-    status_histori_full: "B00 - DIPA Awal - Rev ke-0",
-    sumber: "B00",
-    tgl_revisi: "08-10-2026 14:20 WIB",
-    is_approved: false,
-    is_doc_uploaded: false,
-    nama_kegiatan: "Penyelenggaraan Pelatihan Teknis Penanganan Tindak Pidana Pencucian Uang bagi Penegak Hukum",
-    total_anggaran: 845000000,
-  },
-  {
-    id: "hist_kak_2",
-    unit_kerja: "Direktorat Strategi dan Kerja Sama Internasional",
-    owner: "Approver",
-    kodifikasi: "B00",
-    tahap_status: "DIPA Awal",
-    rev_ke: 0,
-    status_histori_full: "B00 - DIPA Awal - Rev ke-0",
-    sumber: "B00",
-    tgl_revisi: "07-10-2026 10:15 WIB",
-    is_approved: false,
-    is_doc_uploaded: true,
-    signed_doc_name: "KAK_Strategi_Kerjasama_B00_signed.pdf",
-    nama_kegiatan: "Koordinasi dan Penguatan Forum Kerja Sama Internasional Financial Action Task Force (FATF)",
-    total_anggaran: 1250000000,
-  },
-  {
-    id: "hist_kak_3",
-    unit_kerja: "Pusat Teknologi Informasi",
-    owner: "BINCANG",
-    kodifikasi: "A01",
-    tahap_status: "Usulan Revisi DIPA",
-    rev_ke: 1,
-    status_histori_full: "A01 - Usulan Revisi DIPA - Rev ke-1",
-    sumber: "B00",
-    tgl_revisi: "10-10-2026 09:45 WIB",
-    is_approved: true,
-    tgl_approved: "11-10-2026 15:30 WIB",
-    approved_by: "Super Admin",
-    is_doc_uploaded: true,
-    signed_doc_name: "KAK_Pustik_Pemeliharaan_Server_A01_signed.pdf",
-    nama_kegiatan: "Pengembangan dan Pemeliharaan Infrastruktur Pusat Data dan Keamanan Informasi PPATK",
-    total_anggaran: 3820000000,
-  },
-  {
-    id: "hist_kak_4",
-    unit_kerja: "Biro Umum",
-    owner: "Operator",
-    kodifikasi: "C01",
-    tahap_status: "Usulan Revisi Satker (POK)",
-    rev_ke: 1,
-    status_histori_full: "C01 - Usulan Revisi Satker (POK) - Rev ke-1",
-    sumber: "B00",
-    tgl_revisi: "11-10-2026 13:00 WIB",
-    is_approved: false,
-    is_doc_uploaded: false,
-    nama_kegiatan: "Pengadaan Sarana dan Prasarana Pendukung Operasional Gedung Kantor PPATK",
-    total_anggaran: 620000000,
-  },
-];
+const INITIAL_MONITORING_KAK: MonitoringItemKak[] = [];
 
 type UserRole = "Operator" | "Approver" | "BINCANG" | "Super Admin";
 type FilterMode = "all" | "pending" | "approved";

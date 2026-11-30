@@ -62,20 +62,7 @@ function getMonitoringList(): MonitoringStorageItem[] {
   } catch (e) {
     console.error(e);
   }
-  return [
-    {
-      id: "hist_e2_1",
-      unit_kerja: "Pusat Pendidikan dan Pelatihan Anti Pencucian Uang dan Pencegahan Pendanaan Terorisme",
-      owner: "BINCANG",
-      kodifikasi: "D00",
-      tahap_status: "Pagu Indikatif",
-      rev_ke: 0,
-      status_histori_full: "D00 - Pagu Indikatif - Rev ke-0",
-      sumber: "D00",
-      tgl_revisi: "05-10-2026 08:30 WIB",
-      is_approved: true,
-    },
-  ];
+  return [];
 }
 
 function buildKodifikasiList(status: StatusHistori): HistoriEntry[] {

@@ -7,8 +7,12 @@ import {
   ChevronDown,
   Shield,
   Layers,
+  Trash2,
+  AlertTriangle,
+  CheckCircle2,
 } from "lucide-react";
 import { UserAccount } from "../../data/userManagementData";
+import { purgeOperationalClusterData } from "../../utils/cleanOperationalData";
 
 export default function UserMenu() {
   const navigate = useNavigate();
@@ -165,6 +169,24 @@ export default function UserMenu() {
             >
               <Layers className="h-4 w-4 text-indigo-500" />
               <span>Ganti / Pilih Peran</span>
+            </button>
+
+            <button
+              onClick={() => {
+                const confirmed = window.confirm(
+                  "Apakah Anda yakin ingin menghapus seluruh cache dan data dummy operasional (Beranda, Rencana Kerja, Penganggaran & Biaya)?\n\nData Referensi dan Akun Pengguna akan tetap aman."
+                );
+                if (confirmed) {
+                  const count = purgeOperationalClusterData();
+                  alert(`Berhasil menghapus ${count} data cache operasional. Halaman akan dimuat ulang untuk input data riil.`);
+                  window.location.reload();
+                }
+              }}
+              className="flex items-center w-full gap-2.5 px-3.5 py-2 text-xs text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 font-semibold transition-colors cursor-pointer text-left"
+              title="Bersihkan cache & data dummy Beranda, Renja, dan Penganggaran"
+            >
+              <Trash2 className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+              <span>Bersihkan Cache Renja & RAB</span>
             </button>
           </div>
 

@@ -74,84 +74,13 @@ export default function MatriksUsulanRevisiPage() {
     return activeHistoriObj?.kdsatker || getActiveUserUnitKerja() || "Pusat Pendidikan dan Pelatihan Anti Pencucian Uang dan Pencegahan Pendanaan Terorisme";
   }, [activeHistoriObj]);
 
-  // Data Dummy Monitoring Revisi Sesuai Format Gambar Pengguna (ID Revisi: 2026.417654.007, Revisi: KPA)
+  // Data Monitoring Revisi (Kosong untuk input data riil pengguna)
   const [monitoringList, setMonitoringList] = useState<RevisionMonitoringItem[]>(() => {
     try {
       const saved = localStorage.getItem("rab_revisi_monitoring_list");
       if (saved) return JSON.parse(saved);
     } catch (e) {}
-    return [
-    {
-      id: "rev-mon-1",
-      idRevisi: "2026.417654.007",
-      kewenangan: "KPA",
-      kdsatker: "417654",
-      satkerNama: "Pusat Pendidikan dan Pelatihan Anti Pencucian Uang dan Pencegahan Pendanaan Terorisme",
-      kodeHistori: "C02",
-      uraianSingkat: "Pergeseran pos anggaran antar rincian belanja operasional dan honorarium kegiatan diklat semester II",
-      tujuanRevisi: "Optimalisasi belanja operasional dan pergeseran pagu rincian belanja antar akun pada subkomponen yang sama guna mendukung pelaksanaan diklat semester II.",
-      alasanPentingRevisi: "Pergeseran pagu rincian mendesak dilakukan untuk mencukupi kebutuhan riil honorarium narasumber dan akomodasi kegiatan diklat penegakan hukum tindak pidana pencucian uang.",
-      uraianKewenanganKpa: [
-        { no: "a.11", uraian: "Pergeseran anggaran antar-subkomponen dalam 1 (satu) Komponen yang sama", kewenangan: "KPA Satker (POK)" },
-        { no: "a.12", uraian: "Pergeseran anggaran antar-akun dalam 1 (satu) Subkomponen yang sama", kewenangan: "KPA Satker (POK)" }
-      ],
-      validasiPmk: true,
-      tahap1Pengajuan: { date: "23-10-2026", time: "16:24", status: "done" },
-      tahap2Penelitian: { status: "none" },
-      tahap3Penelaahan: { status: "none" },
-      tahap4Penetapan: { date: "23-10-2026", time: "16:35", status: "done" },
-      tahapStatus: 4,
-      statusLabel: "Selesai Ditetapkan KPA",
-    },
-    {
-      id: "rev-mon-2",
-      idRevisi: "2026.417654.006",
-      kewenangan: "KPA",
-      kdsatker: "417654",
-      satkerNama: "Pusat Pendidikan dan Pelatihan Anti Pencucian Uang dan Pencegahan Pendanaan Terorisme",
-      kodeHistori: "C01",
-      uraianSingkat: "Penyesuaian akun bahan dan konsumsi rapat pendukung koordinasi pelatihan",
-      validasiPmk: true,
-      tahap1Pengajuan: { date: "15-10-2026", time: "09:12", status: "done" },
-      tahap2Penelitian: { status: "none" },
-      tahap3Penelaahan: { status: "none" },
-      tahap4Penetapan: { date: "15-10-2026", time: "11:40", status: "done" },
-      tahapStatus: 4,
-      statusLabel: "Selesai Ditetapkan KPA",
-    },
-    {
-      id: "rev-mon-3",
-      idRevisi: "2026.417654.005",
-      kewenangan: "Kanwil DJPb",
-      kdsatker: "417654",
-      satkerNama: "Pusat Pendidikan dan Pelatihan Anti Pencucian Uang dan Pencegahan Pendanaan Terorisme",
-      kodeHistori: "A02",
-      uraianSingkat: "Revisi DIPA antar KRO percepatan implementasi kurikulum anti-money laundering",
-      validasiPmk: true,
-      tahap1Pengajuan: { date: "08-10-2026", time: "10:05", status: "done" },
-      tahap2Penelitian: { date: "09-10-2026", time: "14:20", status: "done" },
-      tahap3Penelaahan: { date: "12-10-2026", time: "11:15", status: "done" },
-      tahap4Penetapan: { date: "14-10-2026", time: "15:00", status: "done" },
-      tahapStatus: 4,
-      statusLabel: "Disahkan Kanwil DJPb",
-    },
-    {
-      id: "rev-mon-4",
-      idRevisi: "2026.417654.008",
-      kewenangan: "DJA",
-      kdsatker: "417654",
-      satkerNama: "Pusat Pendidikan dan Pelatihan Anti Pencucian Uang dan Pencegahan Pendanaan Terorisme",
-      kodeHistori: "A03",
-      uraianSingkat: "Usulan revisi anggaran antar unit kerja eselon I",
-      validasiPmk: true,
-      tahap1Pengajuan: { date: "02-11-2026", time: "14:10", status: "done" },
-      tahap2Penelitian: { date: "04-11-2026", time: "16:45", status: "done" },
-      tahap3Penelaahan: { status: "pending" },
-      tahap4Penetapan: { status: "none" },
-      tahapStatus: 2,
-      statusLabel: "Proses Penelaahan DJA",
-    },
-  ];
+    return [];
   });
 
   // Listen to custom event or storage change when forum is closed
