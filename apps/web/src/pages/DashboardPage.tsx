@@ -55,61 +55,17 @@ interface UnitOption {
   realisasiPersen: number; // % Serapan
 }
 
-// Master 16 Unit Kerja Eselon II dengan data pagu, realisasi, & pimpinan resmi
-const DAFTAR_UNIT_KERJA: UnitOption[] = unitKerjaData.map((u, idx) => {
-  let pagu = 6912500000;
-  let target = "40 Diklat APU PPT (1.200 Peserta)";
-  let pimpinan = "Akhyar Effendi, S.E.";
-  let jabatan = "Kepala Pusat Pendidikan dan Pelatihan APU PPT";
-  let serapan = 93.4;
-
-  if (u.singkatan === "PATIH") {
-    pagu = 6912500000;
-    target = "40 Paket Diklat APU PPT & 390 Sertifikasi APH";
-    pimpinan = "Akhyar Effendi, S.E.";
-    jabatan = "Kepala Pusat Pendidikan dan Pelatihan APU PPT";
-    serapan = 94.2;
-  } else if (u.singkatan === "KREASI") {
-    pagu = 8450000000;
-    target = "12 Naskah Advokasi Regulasi & 4 Harmonisasi RUU";
-    pimpinan = "Dr. Fithriadi Muslim, S.H., M.H.";
-    jabatan = "Direktur Hukum dan Regulasi";
-    serapan = 91.8;
-  } else if (u.singkatan === "REKAN") {
-    pagu = 14200000000;
-    target = "2.850.000 Laporan Transaksi Keuangan Mencurigakan (LTKM)";
-    pimpinan = "M. Syahril Ramadhan, S.E., Ak.";
-    jabatan = "Direktur Pelaporan";
-    serapan = 96.5;
-  } else if (u.singkatan === "SIASAT") {
-    pagu = 18900000000;
-    target = "640 Hasil Analisis Strategis & Taktis TPPU/TPPT";
-    pimpinan = "Drs. Muhammad Novian";
-    jabatan = "Direktur Analisis dan Pemeriksaan I";
-    serapan = 95.1;
-  } else if (u.singkatan === "PEKA") {
-    pagu = 5800000000;
-    target = "28 Audit Kepatuhan & Reviu Tata Kelola Pengawasan";
-    pimpinan = "Indra Laksmana, Ak., M.M.";
-    jabatan = "Inspektur PPATK";
-    serapan = 95.8;
-  } else {
-    pagu = 5000000000 + (idx * 750000000);
-    target = `${15 + idx * 2} Target Kinerja Prioritas Program`;
-    pimpinan = `Pejabat Pimpinan ${u.singkatan}`;
-    jabatan = `Kepala / Direktur ${u.nama}`;
-    serapan = Math.min(97.5, Math.max(88.0, 92.5 + ((idx % 7) - 3) * 1.5));
-  }
-
+// Master 16 Unit Kerja Eselon II dengan data struktur resmi
+const DAFTAR_UNIT_KERJA: UnitOption[] = unitKerjaData.map((u) => {
   return {
     kode: u.singkatan,
     nama: u.nama,
     cluster: u.subcluster,
-    paguDipa: pagu,
-    targetOutput: target,
-    namaPimpinan: pimpinan,
-    jabatan: jabatan,
-    realisasiPersen: serapan
+    paguDipa: 0,
+    targetOutput: "Belum ada target kinerja",
+    namaPimpinan: "-",
+    jabatan: `Kepala / Direktur ${u.nama}`,
+    realisasiPersen: 0
   };
 });
 
@@ -323,23 +279,36 @@ export default function DashboardPage() {
 
   // Data Realisasi Anggaran (Monitoring Keuangan Eksekutif)
   const realisasiData = useMemo(() => {
+    // Membaca kertas kerja riil jika tersedia di localStorage
+    let riilPagu = 0;
+    try {
+      const savedWs = localStorage.getItem(`rab_worksheet_${activeUnitInfo.kode}`);
+      if (savedWs) {
+        const rows = JSON.parse(savedWs);
+        const progRow = rows.find((r: any) => r.type === "program" || r.id === "row-prog");
+        if (progRow && progRow.jumlah) {
+          riilPagu = Number(progRow.jumlah);
+        }
+      }
+    } catch {}
+
     const isPusat = currentUserRole === "BINCANG" || currentUserRole === "Super Admin";
-    const totalPagu = isPusat ? 1201900000000 : activeUnitInfo.paguDipa;
-    const persenSerapan = isPusat ? 94.8 : activeUnitInfo.realisasiPersen;
-    const nominalRealisasi = Math.round(totalPagu * (persenSerapan / 100));
+    const totalPagu = riilPagu > 0 ? riilPagu : (isPusat ? 0 : activeUnitInfo.paguDipa);
+    const persenSerapan = 0;
+    const nominalRealisasi = 0;
     const sisaAnggaran = totalPagu - nominalRealisasi;
 
     // Distribusi per Jenis Belanja (Akun 51, 52, 53)
     const belanja = isPusat
       ? [
-          { jenis: "Belanja Pegawai (51)", pagu: 285000000000, realisasi: 279300000000, persen: 98.0, color: "bg-blue-600" },
-          { jenis: "Belanja Barang (52)", pagu: 642000000000, realisasi: 606690000000, persen: 94.5, color: "bg-emerald-600" },
-          { jenis: "Belanja Modal (53)", pagu: 274900000000, realisasi: 252908000000, persen: 92.0, color: "bg-purple-600" },
+          { jenis: "Belanja Pegawai (51)", pagu: 0, realisasi: 0, persen: 0, color: "bg-blue-600" },
+          { jenis: "Belanja Barang (52)", pagu: 0, realisasi: 0, persen: 0, color: "bg-emerald-600" },
+          { jenis: "Belanja Modal (53)", pagu: 0, realisasi: 0, persen: 0, color: "bg-purple-600" },
         ]
       : [
-          { jenis: "Belanja Barang Operasional (5211)", pagu: Math.round(totalPagu * 0.25), realisasi: Math.round(totalPagu * 0.25 * 0.96), persen: 96.0, color: "bg-blue-600" },
-          { jenis: "Belanja Penyelenggaraan Diklat/Acara (5212)", pagu: Math.round(totalPagu * 0.45), realisasi: Math.round(totalPagu * 0.45 * 0.94), persen: 94.0, color: "bg-emerald-600" },
-          { jenis: "Belanja Perjalanan Dinas (5241)", pagu: Math.round(totalPagu * 0.30), realisasi: Math.round(totalPagu * 0.30 * 0.92), persen: 92.0, color: "bg-purple-600" },
+          { jenis: "Belanja Barang Operasional (5211)", pagu: 0, realisasi: 0, persen: 0, color: "bg-blue-600" },
+          { jenis: "Belanja Penyelenggaraan Diklat/Acara (5212)", pagu: 0, realisasi: 0, persen: 0, color: "bg-emerald-600" },
+          { jenis: "Belanja Perjalanan Dinas (5241)", pagu: 0, realisasi: 0, persen: 0, color: "bg-purple-600" },
         ];
 
     // Realisasi per Program Utama
@@ -347,16 +316,16 @@ export default function DashboardPage() {
       {
         kode: "078.BE",
         nama: "Program Pencegahan dan Pemberantasan TPPU & TPPT",
-        pagu: isPusat ? 679200000000 : Math.round(totalPagu * 0.82),
-        realisasi: isPusat ? 645240000000 : Math.round(totalPagu * 0.82 * 0.95),
-        persen: 95.0,
+        pagu: 0,
+        realisasi: 0,
+        persen: 0,
       },
       {
         kode: "078.WA",
         nama: "Program Dukungan Manajemen Pelaksanaan Tugas PPATK",
-        pagu: isPusat ? 522700000000 : Math.round(totalPagu * 0.18),
-        realisasi: isPusat ? 493951500000 : Math.round(totalPagu * 0.18 * 0.945),
-        persen: 94.5,
+        pagu: 0,
+        realisasi: 0,
+        persen: 0,
       }
     ];
 
@@ -365,8 +334,8 @@ export default function DashboardPage() {
       nominalRealisasi,
       sisaAnggaran,
       persenSerapan,
-      ikpaScore: 96.85,
-      deviasiHal3: 2.74,
+      ikpaScore: 0,
+      deviasiHal3: 0,
       belanja,
       program
     };
@@ -374,28 +343,20 @@ export default function DashboardPage() {
 
   // 6 Dimensi Evaluasi & Perhitungan Skor Radar (Skala 1 - 5 dan 0 - 100)
   const radarDimensions = useMemo(() => {
-    const baseOffset = (selectedUnitKode.charCodeAt(0) % 5) * 0.12;
     const scores = [
-      { id: "D1", name: "D1. Penyelarasan Strategis", score: Math.min(4.8, 3.65 + baseOffset), bobot: "20%" },
-      { id: "D2", name: "D2. Integrasi Tata Kelola", score: Math.min(4.7, 3.68 + (baseOffset * 0.8)), bobot: "25%" },
-      { id: "D3", name: "D3. Analisis Kesenjangan & Akar Masalah", score: Math.min(4.5, 3.35 + (baseOffset * 0.5)), bobot: "20%" },
-      { id: "D4", name: "D4. Kesiapan Kolaborasi Lintas Unit", score: Math.min(4.6, 3.25 + (baseOffset * 0.7)), bobot: "15%" },
-      { id: "D5", name: "D5. Rasionalitas Target Kinerja", score: Math.min(4.9, 3.20 + (baseOffset * 0.9)), bobot: "15%" },
-      { id: "D6", name: "D6. Kepatuhan Tindak Lanjut Pengawasan", score: Math.min(5.0, 4.35 + (baseOffset * 0.4)), bobot: "5%" }
+      { id: "D1", name: "D1. Penyelarasan Strategis", score: 0, bobot: "20%" },
+      { id: "D2", name: "D2. Integrasi Tata Kelola", score: 0, bobot: "25%" },
+      { id: "D3", name: "D3. Analisis Kesenjangan & Akar Masalah", score: 0, bobot: "20%" },
+      { id: "D4", name: "D4. Kesiapan Kolaborasi Lintas Unit", score: 0, bobot: "15%" },
+      { id: "D5", name: "D5. Rasionalitas Target Kinerja", score: 0, bobot: "15%" },
+      { id: "D6", name: "D6. Kepatuhan Tindak Lanjut Pengawasan", score: 0, bobot: "5%" }
     ];
 
-    const avgScore5 = scores.reduce((acc, d) => acc + d.score, 0) / scores.length;
-    const avgScore100 = (avgScore5 / 5) * 100;
+    const avgScore5 = 0;
+    const avgScore100 = 0;
 
-    let predikat = "BAIK (MEMADAI)";
-    let predikatColor = "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 border-purple-300";
-    if (avgScore100 >= 85) {
-      predikat = "SANGAT BAIK (OPTIMAL)";
-      predikatColor = "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-300";
-    } else if (avgScore100 < 65) {
-      predikat = "CUKUP (PERLU PERBAIKAN)";
-      predikatColor = "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 border-amber-300";
-    }
+    const predikat = "Belum Dievaluasi";
+    const predikatColor = "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700";
 
     return {
       scores,
@@ -408,56 +369,17 @@ export default function DashboardPage() {
 
   // Ranking 16 Unit Kerja
   const ranking16Unit = useMemo(() => {
-    return DAFTAR_UNIT_KERJA.map((u, i) => {
-      const offset = ((u.kode.charCodeAt(0) * 7 + i * 3) % 18) - 9;
-      const score = Math.min(96, Math.max(71, 84 + offset));
+    return DAFTAR_UNIT_KERJA.map((u) => {
       return {
         ...u,
-        score
+        score: 0
       };
-    }).sort((a, b) => b.score - a.score);
+    });
   }, []);
 
   // Alokasi Akun BAS 6-Digit untuk Unit Kerja Aktif
   const rincianAkunBas = useMemo(() => {
-    const totalPagu = activeUnitInfo.paguDipa;
-    return [
-      {
-        kode: "521211",
-        nama: "Belanja Bahan & Konsumsi",
-        alokasi: Math.round(totalPagu * 0.28),
-        persen: 28,
-        kepatuhan: "100% Sesuai SBM (PMK 39/2024)"
-      },
-      {
-        kode: "524111",
-        nama: "Belanja Perjalanan Dinas Biasa",
-        alokasi: Math.round(totalPagu * 0.34),
-        persen: 34,
-        kepatuhan: "Sesuai Plafon Tiket Pesawat & Uang Harian"
-      },
-      {
-        kode: "521219",
-        nama: "Belanja Non Operasional Lainnya (Honorarium)",
-        alokasi: Math.round(totalPagu * 0.18),
-        persen: 18,
-        kepatuhan: "Sesuai Standar Honor Narasumber"
-      },
-      {
-        kode: "521811",
-        nama: "Belanja Barang Persediaan Konsumsi (Kit Diklat)",
-        alokasi: Math.round(totalPagu * 0.12),
-        persen: 12,
-        kepatuhan: "Tercatat di SIMAK BMN"
-      },
-      {
-        kode: "522111",
-        nama: "Belanja Langganan Daya dan Jasa",
-        alokasi: Math.round(totalPagu * 0.08),
-        persen: 8,
-        kepatuhan: "Efisiensi 5% dari Usulan Awal"
-      }
-    ];
+    return [];
   }, [activeUnitInfo]);
 
   // SVG Helper untuk Radar Chart (Hexagon / 6 Axis)
@@ -553,9 +475,7 @@ export default function DashboardPage() {
                   : `Pagu Unit: ${activeUnitInfo.kode}`}
               </p>
               <p className="text-2xl font-black text-slate-900 dark:text-white mt-1 tabular-nums">
-                {currentUserRole === "BINCANG" || currentUserRole === "Super Admin"
-                  ? "Rp 1,20 Triliun"
-                  : formatRupiahSingkat(activeUnitInfo.paguDipa)}
+                {formatRupiahSingkat(realisasiData.totalPagu)}
               </p>
             </div>
             <div className="p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
@@ -564,9 +484,7 @@ export default function DashboardPage() {
           </div>
           <div className="mt-4 pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs">
             <span className="text-[var(--text-muted)] truncate">
-              {currentUserRole === "BINCANG" || currentUserRole === "Super Admin"
-                ? "Program 078.BE & 078.WA"
-                : activeUnitInfo.targetOutput}
+              {realisasiData.totalPagu > 0 ? "Pagu Terinput di Kertas Kerja" : "Belum ada alokasi pagu"}
             </span>
             <Link
               to="/rab/isian"
@@ -587,7 +505,7 @@ export default function DashboardPage() {
               </p>
               <div className="flex items-baseline gap-2 mt-1">
                 <span className="text-2xl font-black text-purple-600 font-mono">
-                  {radarDimensions.avgScore100.toFixed(1)}
+                  {radarDimensions.avgScore100 > 0 ? radarDimensions.avgScore100.toFixed(1) : "0.0"}
                 </span>
                 <span className="text-xs font-semibold text-[var(--text-muted)]">/ 100</span>
               </div>
@@ -618,7 +536,7 @@ export default function DashboardPage() {
                 Kepatuhan SBM & Plafon SBK
               </p>
               <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
-                100% Patuh
+                -
               </p>
             </div>
             <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
@@ -626,7 +544,7 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="mt-4 pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs">
-            <span className="text-[var(--text-muted)]">Unit Cost: Rp 5,66 Jt / Peserta</span>
+            <span className="text-[var(--text-muted)]">Belum ada data kepatuhan</span>
             <Link
               to="/referensi/asumsi-makro"
               className="text-emerald-600 dark:text-emerald-400 font-bold inline-flex items-center gap-0.5 hover:underline"
@@ -645,7 +563,7 @@ export default function DashboardPage() {
                 Kesiapan Dokumen Renja-RAB
               </p>
               <p className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1">
-                4 dari 4 Dokumen
+                0 dari 4 Dokumen
               </p>
             </div>
             <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
@@ -653,9 +571,8 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="mt-4 pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs">
-            <span className="text-emerald-600 font-semibold flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Siap Telaah Kemenkeu</span>
+            <span className="text-amber-600 font-semibold flex items-center gap-1">
+              <span>Menunggu Pengisian</span>
             </span>
             <Link
               to="/eselon2/monitoring"
@@ -1128,41 +1045,51 @@ export default function DashboardPage() {
               </Link>
             </div>
 
-            <div className="space-y-3">
-              {rincianAkunBas.map((item) => (
-                <div key={item.kode} className="p-3 rounded-xl border border-[var(--border)] bg-[var(--accent)]/20 space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded border border-indigo-200">
-                        {item.kode}
-                      </span>
-                      <span className="font-semibold text-[var(--text)]">{item.nama}</span>
+            {rincianAkunBas.length === 0 ? (
+              <div className="p-8 text-center rounded-2xl border border-dashed border-[var(--border)] bg-[var(--accent)]/10 space-y-2">
+                <PieChart className="w-8 h-8 text-slate-400 mx-auto" />
+                <p className="text-sm font-bold text-[var(--text)]">Belum Ada Rincian Akun BAS</p>
+                <p className="text-xs text-[var(--text-muted)] max-w-sm mx-auto">
+                  Rincian alokasi belanja BAS 6-digit akan terbentuk secara otomatis setelah rincian komponen biaya pada menu Isian RAB diinput.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {rincianAkunBas.map((item: any) => (
+                  <div key={item.kode} className="p-3 rounded-xl border border-[var(--border)] bg-[var(--accent)]/20 space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono font-bold text-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded border border-indigo-200">
+                          {item.kode}
+                        </span>
+                        <span className="font-semibold text-[var(--text)]">{item.nama}</span>
+                      </div>
+                      <div className="text-right">
+                        <span className="font-bold text-[var(--text)] tabular-nums">
+                          {formatRupiahSingkat(item.alokasi)}
+                        </span>
+                        <span className="text-[10px] text-[var(--text-muted)] ml-1 font-semibold">
+                          ({item.persen}%)
+                        </span>
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <span className="font-bold text-[var(--text)] tabular-nums">
-                        {formatRupiahSingkat(item.alokasi)}
+                    <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full"
+                        style={{ width: `${item.persen * 2.5}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] pt-0.5">
+                      <span className="flex items-center gap-1 text-emerald-600 font-medium">
+                        <CheckCircle2 className="w-3 h-3" />
+                        <span>{item.kepatuhan}</span>
                       </span>
-                      <span className="text-[10px] text-[var(--text-muted)] ml-1 font-semibold">
-                        ({item.persen}%)
-                      </span>
+                      <span>Plafon DIPA Terpenuhi</span>
                     </div>
                   </div>
-                  <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full"
-                      style={{ width: `${item.persen * 2.5}%` }}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] pt-0.5">
-                    <span className="flex items-center gap-1 text-emerald-600 font-medium">
-                      <CheckCircle2 className="w-3 h-3" />
-                      <span>{item.kepatuhan}</span>
-                    </span>
-                    <span>Plafon DIPA Terpenuhi</span>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Sisi Kanan (5 Spans): Rencana Penarikan Dana (RPD) Triwulanan */}
@@ -1171,7 +1098,7 @@ export default function DashboardPage() {
               <div>
                 <h3 className="font-bold text-sm text-[var(--text)] flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-emerald-600" />
-                  <span>Rencana Penarikan Dana (RPD) 2027</span>
+                  <span>Rencana Penarikan Dana (RPD) {currentYear}</span>
                 </h3>
                 <p className="text-xs text-[var(--text-muted)] mt-0.5">
                   Distribusi target serapan anggaran per Triwulan (Q1 - Q4)
@@ -1184,10 +1111,10 @@ export default function DashboardPage() {
 
             <div className="space-y-4">
               {[
-                { tw: "Triwulan I (Jan - Mar)", target: "15%", nominal: formatRupiahSingkat(activeUnitInfo.paguDipa * 0.15), fokus: "Persiapan TOR & Pengadaan Diklat APH", barColor: "bg-blue-500" },
-                { tw: "Triwulan II (Apr - Jun)", target: "35%", nominal: formatRupiahSingkat(activeUnitInfo.paguDipa * 0.35), fokus: "Penyelenggaraan 16 Gelombang Diklat", barColor: "bg-emerald-500" },
-                { tw: "Triwulan III (Jul - Sep)", target: "30%", nominal: formatRupiahSingkat(activeUnitInfo.paguDipa * 0.30), fokus: "Sertifikasi Kompetensi & Ujian Keahlian", barColor: "bg-indigo-500" },
-                { tw: "Triwulan IV (Okt - Des)", target: "20%", nominal: formatRupiahSingkat(activeUnitInfo.paguDipa * 0.20), fokus: "Penyusunan LPJ & Tutup Buku Anggaran", barColor: "bg-purple-500" },
+                { tw: "Triwulan I (Jan - Mar)", target: "0%", nominal: formatRupiahSingkat(0), fokus: "Belum ada alokasi penarikan", barColor: "bg-blue-500" },
+                { tw: "Triwulan II (Apr - Jun)", target: "0%", nominal: formatRupiahSingkat(0), fokus: "Belum ada alokasi penarikan", barColor: "bg-emerald-500" },
+                { tw: "Triwulan III (Jul - Sep)", target: "0%", nominal: formatRupiahSingkat(0), fokus: "Belum ada alokasi penarikan", barColor: "bg-indigo-500" },
+                { tw: "Triwulan IV (Okt - Des)", target: "0%", nominal: formatRupiahSingkat(0), fokus: "Belum ada alokasi penarikan", barColor: "bg-purple-500" },
               ].map((rpd) => (
                 <div key={rpd.tw} className="space-y-1">
                   <div className="flex justify-between text-xs">
@@ -1207,9 +1134,9 @@ export default function DashboardPage() {
               ))}
             </div>
 
-            <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 text-xs text-emerald-800 dark:text-emerald-300 flex items-center justify-between">
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 flex items-center justify-between">
               <span className="font-semibold">Target Deviasi Hal. III DIPA: Maksimal 5%</span>
-              <span className="badge badge-primary text-[10px]">Patuh PMK 62</span>
+              <span className="text-[10px] font-bold text-slate-400">Belum Ada Usulan RPD</span>
             </div>
           </div>
         </div>
@@ -1236,36 +1163,36 @@ export default function DashboardPage() {
             {
               tahap: "1. Renja Eselon I",
               dokumen: "SETIA (Sekretariat Utama)",
-              status: "Disahkan Sestama",
-              statusColor: "text-emerald-600 bg-emerald-50 border-emerald-200",
-              desc: "13 Program Prioritas Nasional & Reformasi Birokrasi telah terkunci",
+              status: "Belum Ada Pengajuan",
+              statusColor: "text-slate-600 bg-slate-100 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+              desc: "Penyusunan target strategis dan kerangka kerja Eselon I",
               link: "/eselon1/evaluasi-strategis",
               icon: BookmarkCheck
             },
             {
               tahap: "2. Renja Eselon II",
               dokumen: `Rencana Kerja ${activeUnitInfo.kode}`,
-              status: "Konsensus Selesai",
-              statusColor: "text-emerald-600 bg-emerald-50 border-emerald-200",
-              desc: "40 Rincian Output & target kinerja selaras dengan Renstra PPATK",
+              status: "Belum Ada Pengajuan",
+              statusColor: "text-slate-600 bg-slate-100 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+              desc: "Penyusunan rincian output & target kinerja unit kerja",
               link: "/eselon2/monitoring-penilaian",
               icon: CheckCircle2
             },
             {
               tahap: "3. KAK / TOR Output",
               dokumen: "Kerangka Acuan Kerja",
-              status: "Terverifikasi",
-              statusColor: "text-emerald-600 bg-emerald-50 border-emerald-200",
-              desc: "Metode, tahapan pelaksanaan, dan justifikasi pengadaan lengkap",
+              status: "Belum Ada Pengajuan",
+              statusColor: "text-slate-600 bg-slate-100 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+              desc: "Penyusunan metode, jadwal, dan justifikasi pelaksanaan",
               link: "/kak/monitoring-penilaian",
               icon: FileText
             },
             {
               tahap: "4. Rencana Anggaran (RAB)",
               dokumen: "RAB Rinci & SBK",
-              status: "Siap Telaah",
-              statusColor: "text-blue-600 bg-blue-50 border-blue-200",
-              desc: "Pagu terverifikasi 5 akun BAS dan patuh batasan biaya masukan",
+              status: "Belum Ada Pengajuan",
+              statusColor: "text-slate-600 bg-slate-100 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+              desc: "Penyusunan rincian kalkulator biaya per akun BAS",
               link: "/rab/monitoring-penilaian",
               icon: Scale
             }
@@ -1318,50 +1245,17 @@ export default function DashboardPage() {
                 Tindak lanjut penyesuaian dokumen sebelum forum penelaahan bersama Kemenkeu & Bappenas
               </p>
             </div>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200">
-              3 Rekomendasi
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+              0 Rekomendasi
             </span>
           </div>
 
-          <div className="space-y-3">
-            {[
-              {
-                penilai: "Tim Penganggaran (BINCANG)",
-                dokumen: "RAB Akun 524111 (Perjadin Luar Kota)",
-                catatan: "Pastikan lampiran surat undangan dan estimasi riil tiket pesawat rute Jakarta-Jayapura menggunakan tarif kelas ekonomi sesuai batas pagu PMK Standar Biaya Masukan.",
-                status: "Perlu Kelengkapan Tiket",
-                urgensi: "bg-blue-50 text-blue-700 border-blue-200"
-              },
-              {
-                penilai: "Tim Perencanaan (BINCANG)",
-                dokumen: "Renja Eselon II (Cascading Indikator Kinerja)",
-                catatan: "Penajaman indikator persentase Aparat Penegak Hukum yang lulus uji sertifikasi TPPU agar secara eksplisit terhubung dengan Indikator Kinerja Sasaran Strategis (IKSS 2.1).",
-                status: "Telah Disesuaikan",
-                urgensi: "bg-emerald-50 text-emerald-700 border-emerald-200"
-              },
-              {
-                penilai: "Inspektorat PPATK (APIP)",
-                dokumen: "TOR / KAK Pengadaan Sarana Prasarana",
-                catatan: "Sertakan hasil reviu HPS (Harga Perkiraan Sendiri) dan analisis ketersediaan produk dalam negeri (P3DN/TKDN) minimal 40% untuk pengadaan perangkat IT pendukung diklat.",
-                status: "Prioritas Reviu APIP",
-                urgensi: "bg-amber-50 text-amber-700 border-amber-200"
-              }
-            ].map((rekom, i) => (
-              <div key={i} className="p-3.5 rounded-2xl border border-[var(--border)] bg-[var(--accent)]/20 space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-[var(--text)]">{rekom.penilai}</span>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${rekom.urgensi}`}>
-                    {rekom.status}
-                  </span>
-                </div>
-                <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                  {rekom.dokumen}
-                </p>
-                <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                  {rekom.catatan}
-                </p>
-              </div>
-            ))}
+          <div className="p-6 text-center rounded-2xl border border-dashed border-[var(--border)] bg-[var(--accent)]/10 space-y-2">
+            <CheckCircle2 className="w-8 h-8 text-slate-400 mx-auto" />
+            <p className="text-sm font-bold text-[var(--text)]">Belum Ada Catatan Telaah</p>
+            <p className="text-xs text-[var(--text-muted)] max-w-md mx-auto">
+              Tidak ada catatan atau rekomendasi penelaahan perbaikan aktif untuk unit kerja ini. Catatan evaluator akan tampil setelah berkas diajukan dan ditelaah.
+            </p>
           </div>
         </div>
 
