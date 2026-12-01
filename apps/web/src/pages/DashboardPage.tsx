@@ -322,10 +322,12 @@ export default function DashboardPage() {
 
   // Data Realisasi Anggaran (Monitoring Keuangan Eksekutif)
   const realisasiData = useMemo(() => {
-    // Membaca kertas kerja riil jika tersedia di localStorage
+    // Membaca kertas kerja riil terpartisi per Tahun Anggaran (TA)
     let riilPagu = 0;
     try {
-      const savedWs = localStorage.getItem(`rab_worksheet_${activeUnitInfo.kode}`);
+      const savedWsByYear = localStorage.getItem(`rab_worksheet_${activeUnitInfo.kode}_${currentYear}`);
+      const savedWsLegacy = currentYear === 2027 ? localStorage.getItem(`rab_worksheet_${activeUnitInfo.kode}`) : null;
+      const savedWs = savedWsByYear || savedWsLegacy;
       if (savedWs) {
         const rows = JSON.parse(savedWs);
         const progRow = rows.find((r: any) => r.type === "program" || r.id === "row-prog");
@@ -1219,7 +1221,7 @@ export default function DashboardPage() {
               Alur validasi bertingkat mulai dari Rencana Strategis hingga Penetapan Anggaran DIPA TA {currentYear}
             </p>
           </div>
-          <span className="badge badge-primary text-[10px]">Siklus RKA-K/L 2027</span>
+          <span className="badge badge-primary text-[10px]">Siklus RKA-K/L {currentYear}</span>
         </div>
 
         {/* Stepper Grid 4 Tahapan */}

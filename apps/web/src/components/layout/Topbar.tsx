@@ -30,6 +30,30 @@ interface TopbarProps {
 export default function Topbar({ onMenuToggle, sidebarCollapsed }: TopbarProps) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [activeTahun, setActiveTahun] = useState<string>(() => {
+    try {
+      return localStorage.getItem("aksi_active_tahun") || "2027";
+    } catch {
+      return "2027";
+    }
+  });
+
+  useEffect(() => {
+    const syncTahun = () => {
+      try {
+        setActiveTahun(localStorage.getItem("aksi_active_tahun") || "2027");
+      } catch {}
+    };
+    window.addEventListener("storage", syncTahun);
+    window.addEventListener("aksi_tahun_changed", syncTahun);
+    window.addEventListener("renja_role_changed", syncTahun);
+    return () => {
+      window.removeEventListener("storage", syncTahun);
+      window.removeEventListener("aksi_tahun_changed", syncTahun);
+      window.removeEventListener("renja_role_changed", syncTahun);
+    };
+  }, []);
+
   const [showModuleMenu, setShowModuleMenu] = useState(false);
   const moduleRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
@@ -178,7 +202,7 @@ export default function Topbar({ onMenuToggle, sidebarCollapsed }: TopbarProps) 
           {/* Info Tahun Anggaran di samping kiri toggle Mode Gelap */}
           <div className="flex items-center">
             <span className="px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold rounded-lg bg-[var(--primary-bg)] text-[var(--primary)] border border-[var(--primary)]/20 shadow-2xs font-mono">
-              TA 2027
+              TA {activeTahun}
             </span>
           </div>
 

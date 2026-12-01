@@ -308,7 +308,7 @@ export default function LoginPage() {
             <h1 className="text-xl font-black tracking-tight text-slate-900 flex items-center gap-2">
               <span>AKSI PPATK</span>
               <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-                TA 2027
+                TA {tahunAnggaran}
               </span>
             </h1>
             <p className="text-xs text-slate-500 font-medium">
