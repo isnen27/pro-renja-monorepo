@@ -295,12 +295,8 @@ export default function IsianBab1Eselon2Page() {
 
   // Form State Bab I Eselon II
   // 1. Gambaran Umum
-  const [gambaranUmumText, setGambaranUmumText] = useState(
-    "<p>Pusat Pendidikan dan Pelatihan APU PPT (Pusdiklat APU PPT) bertugas menyelenggarakan pendidikan, pelatihan, dan pengembangan sumber daya manusia di bidang Pencegahan dan Pemberantasan Tindak Pidana Pencucian Uang (TPPU), Tindak Pidana Pendanaan Terorisme (TPPT), dan Pendanaan Sensitif Lainnya.</p>"
-  );
-  const [gambaranProkerText, setGambaranProkerText] = useState(
-    "<p>Pada Tahun Anggaran 2027, Pusdiklat APU PPT memfokuskan pelaksanaan 40 paket pelatihan teknis berbasis kompetensi untuk seluruh Pihak Pelapor, Aparat Penegak Hukum (APH), dan internal PPATK.</p>"
-  );
+  const [gambaranUmumText, setGambaranUmumText] = useState("");
+  const [gambaranProkerText, setGambaranProkerText] = useState("");
 
   // 2. Capaian Kinerja (bersumber dari Referensi Informasi Kinerja per Unit Kerja)
   const [capaianRows, setCapaianRows] = useState<CapaianRow[]>(() => {
@@ -357,14 +353,10 @@ export default function IsianBab1Eselon2Page() {
     ];
   });
 
-  const [narasiCapaianT1, setNarasiCapaianT1] = useState(
-    "<p>Capaian kinerja Satker Eselon II pada T-1 (2025) melampaui target yang ditetapkan dengan rata-rata capaian output sebesar 101.5% dan capaian realisasi anggaran mencapai 99.2%.</p>"
-  );
+  const [narasiCapaianT1, setNarasiCapaianT1] = useState("");
 
   // 3. Arah Kebijakan, Strategi, & Target Kinerja (T+1)
-  const [narasiArahKebijakan, setNarasiArahKebijakan] = useState(
-    "<p>Arah kebijakan Satker Eselon II Tahun 2027 mengacu pada Renstra PPATK 2025-2029 dengan fokus otomasi e-learning APU PPT dan sertifikasi keahlian analis keuangan.</p>"
-  );
+  const [narasiArahKebijakan, setNarasiArahKebijakan] = useState("");
   const [targetRows, setTargetRows] = useState<TargetRow[]>(() => {
     try {
       const saved = localStorage.getItem("renja_e2_bab1_data");
@@ -413,12 +405,8 @@ export default function IsianBab1Eselon2Page() {
   });
 
   // 4. Analisis Situasi
-  const [analisisMomentumText, setAnalisisMomentumText] = useState(
-    "<p>Momentum utama: Adopsi teknologi AI-assisted learning platform serta integrasi sistem sertifikasi keahlian APU PPT berskala internasional.</p>"
-  );
-  const [analisisTantanganText, setAnalisisTantanganText] = useState(
-    "<p>Tantangan: Dinamika kejahatan keuangan berbasis kripto dan kecerdasan buatan membutuhkan update kurikulum pelatihan yang fleksibel dan cepat.</p>"
-  );
+  const [analisisMomentumText, setAnalisisMomentumText] = useState("");
+  const [analisisTantanganText, setAnalisisTantanganText] = useState("");
 
   function handleSaveForm() {
     // Simpan ke localStorage

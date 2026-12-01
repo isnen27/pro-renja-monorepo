@@ -357,10 +357,8 @@ export default function IsianBab3Eselon2Page() {
     targetPnbp: "Rp0,00",
   });
 
-  // Opening text Bab III sesuai permintaan user
-  const [openingSentence, setOpeningSentence] = useState(
-    "Berdasarkan Uraian Rencana Kerja pada BAB II dapat disampaikan Rekapitulasi Target Output dan Pendanaan sebagai berikut:"
-  );
+  // Opening text Bab III
+  const [openingSentence, setOpeningSentence] = useState("");
 
   // Data Tabel Rekapitulasi Bab III
   const [rekapRows, setRekapRows] = useState<Bab3RekapRow[]>(() => {

@@ -110,9 +110,7 @@ export default function IsianBab2Eselon2Page() {
 
   const jumlahRoUnit = roListForUnit.length > 0 ? roListForUnit.length : 1;
 
-  const [pengantarProkerText, setPengantarProkerText] = useState(
-    "<p>Rencana Kerja Satker Eselon II Tahun 2027 memfokuskan pencapaian target Indikator Kinerja Kegiatan (IKK) melalui pelaksanaan paket rencana kerja prioritas berbasis Rincian Output (RO).</p>"
-  );
+  const [pengantarProkerText, setPengantarProkerText] = useState("");
 
   // Buat paket awal sesuai dengan RO yang dimiliki Unit Kerja
   function generateDefaultPaketList(ros: UnitRoInfo[]): PaketProkerE2[] {
