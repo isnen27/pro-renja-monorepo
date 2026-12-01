@@ -331,7 +331,7 @@ export default function ForumPenelaahanPage() {
     if (details.length > 0) {
       return details.reduce((sum, r) => sum + (Number(r.jumlah) || 0), 0);
     }
-    return 733980500; // default nominal pagu aktif
+    return 0;
   }, [worksheetRows]);
 
   // ── Identifikasi Histori Sebelum & Histori Aktif untuk Sanding Data ──

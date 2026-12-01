@@ -143,9 +143,7 @@ export default function EvaluasiRabPage() {
           return;
         }
       }
-      // Fallback data default dari template
-      const fallbackRows: WorksheetRow[] = (templateGajiData as any)?.pusatGaji || [];
-      setWorksheetRows(fallbackRows);
+      setWorksheetRows([]);
     } catch {
       setWorksheetRows([]);
     }
