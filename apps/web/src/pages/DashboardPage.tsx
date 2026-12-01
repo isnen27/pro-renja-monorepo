@@ -124,16 +124,6 @@ export default function DashboardPage() {
     return null;
   });
 
-  // Hak akses memilih unit kerja: hanya untuk BINCANG, PEKA, dan Super Admin
-  const canSelectUnit = useMemo(() => {
-    const roleUpper = (currentUserRole || "").toUpperCase();
-    return (
-      roleUpper.includes("BINCANG") ||
-      roleUpper.includes("PEKA") ||
-      roleUpper.includes("SUPER ADMIN")
-    );
-  }, [currentUserRole]);
-
   // Unit kerja bawaan user yang login
   const userUnitKode = useMemo(() => {
     if (authProfile && authProfile.unitKerja) {
@@ -153,6 +143,40 @@ export default function DashboardPage() {
     }
     return "SETIA";
   }, [authProfile]);
+
+  // Daftar unit kerja yang boleh difilter/dipilih berdasarkan role
+  const selectableUnits = useMemo(() => {
+    const roleUpper = (currentUserRole || "").toUpperCase();
+    const isFullAccess =
+      roleUpper.includes("BINCANG") ||
+      roleUpper.includes("PEKA") ||
+      roleUpper.includes("SUPER ADMIN");
+
+    if (isFullAccess) {
+      return DAFTAR_UNIT_KERJA;
+    }
+
+    const isEselon1Unit = ["SETIA", "TEGAS", "PENGASUH", "ASA"].includes(userUnitKode);
+    const isApproverEselon1 =
+      roleUpper.includes("APPROVER ESELON I") ||
+      (roleUpper === "APPROVER" && isEselon1Unit);
+
+    if (isApproverEselon1 && isEselon1Unit) {
+      const eselon1ChildrenMap: Record<string, string[]> = {
+        SETIA: ["SETIA", "BINCANG", "BIRU", "BERMAKNA", "PATIH", "LOGIS", "BERMITRA", "PEKA"],
+        TEGAS: ["TEGAS", "KREASI", "SALAM", "SERASI"],
+        PENGASUH: ["PENGASUH", "REKAN", "PENJAGA", "PATUH"],
+        ASA: ["ASA", "SIASAT", "SIDIK", "SIAGA"],
+      };
+      const allowedCodes = eselon1ChildrenMap[userUnitKode] || [userUnitKode];
+      return DAFTAR_UNIT_KERJA.filter((u) => allowedCodes.includes(u.kode));
+    }
+
+    return [];
+  }, [currentUserRole, userUnitKode]);
+
+  // Hak akses memilih unit kerja: BINCANG, PEKA, Super Admin, atau Approver Eselon I
+  const canSelectUnit = selectableUnits.length > 0;
 
   // 2. Unit Kerja Aktif
   const [selectedUnitKode, setSelectedUnitKode] = useState<string>(() => {
@@ -181,12 +205,15 @@ export default function DashboardPage() {
     return "SETIA";
   });
 
-  // Jika bukan role BINCANG, PEKA, atau Super Admin, kunci pilihan unit kerja sesuai unit kerja user
+  // Jika bukan role yang dapat memilih unit, kunci pilihan unit kerja sesuai unit kerja user.
+  // Jika dapat memilih unit tetapi unit aktif saat ini tidak termasuk dalam daftar yang diizinkan, reset ke unit user.
   useEffect(() => {
     if (!canSelectUnit && userUnitKode) {
       setSelectedUnitKode(userUnitKode);
+    } else if (canSelectUnit && selectableUnits.length > 0 && !selectableUnits.some(u => u.kode === selectedUnitKode)) {
+      setSelectedUnitKode(userUnitKode);
     }
-  }, [canSelectUnit, userUnitKode]);
+  }, [canSelectUnit, selectableUnits, selectedUnitKode, userUnitKode]);
 
   // Sinkronisasi dengan localStorage & custom event aplikasi
   useEffect(() => {
@@ -460,7 +487,7 @@ export default function DashboardPage() {
         <div className="absolute top-0 right-0 -mt-16 -mr-16 w-80 h-80 bg-indigo-200/30 dark:bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-1/4 -mb-16 w-72 h-72 bg-sky-200/40 dark:bg-sky-600/10 rounded-full blur-2xl pointer-events-none" />
 
-        <div className="relative z-10">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           {/* Profil Eksekutif */}
           <div>
             <h1 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
@@ -476,6 +503,28 @@ export default function DashboardPage() {
               {userInfo.jabatan} · <span className="text-slate-700 dark:text-slate-300 font-semibold">{userInfo.instansi}</span>
             </p>
           </div>
+
+          {/* Filter Unit Kerja (Khusus BINCANG, PEKA, Super Admin, & Approver Eselon I) */}
+          {canSelectUnit && selectableUnits.length > 0 && (
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border border-indigo-200/80 dark:border-slate-700 rounded-2xl p-2.5 shadow-xs self-start lg:self-auto">
+              <div className="flex items-center gap-1.5 px-2 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>Filter Unit Kerja:</span>
+              </div>
+              <select
+                value={selectedUnitKode}
+                onChange={(e) => handleChangeUnit(e.target.value)}
+                className="text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-xs sm:max-w-sm truncate"
+                aria-label="Filter Unit Kerja"
+              >
+                {selectableUnits.map((u) => (
+                  <option key={u.kode} value={u.kode}>
+                    {u.kode} - {u.nama}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
       </div>
 

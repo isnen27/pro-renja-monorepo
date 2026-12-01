@@ -183,11 +183,13 @@ export default function MonitoringPenilaianRabPage() {
         } catch {}
 
         let t5 = 0;
-        KERANGKA_EVALUASI_RAB.forEach((dim) => {
-          const subScores = dim.subDimensi.map((sub) => sMap[sub.id] || (ev.id === 'eval-1' ? 4.1 : ev.id === 'eval-2' ? 3.6 : 3.9));
-          const avgSub = subScores.reduce((a, b) => a + b, 0) / (subScores.length || 1);
-          t5 += avgSub * dim.bobot;
-        });
+        if (Object.keys(sMap).length > 0) {
+          KERANGKA_EVALUASI_RAB.forEach((dim) => {
+            const subScores = dim.subDimensi.map((sub) => sMap[sub.id] || 0);
+            const avgSub = subScores.reduce((a, b) => a + b, 0) / (subScores.length || 1);
+            t5 += avgSub * dim.bobot;
+          });
+        }
         sumTotal += t5;
       });
       const avg5 = sumTotal / (LIST_EVALUATOR.length || 1);
@@ -219,32 +221,7 @@ export default function MonitoringPenilaianRabPage() {
         }
       } catch {}
 
-      // Default mock yang realistis sesuai karakter spesialisasi evaluator
-      if (Object.keys(scoresMap).length === 0) {
-        if (evaluator.tim === "Tim Perencanaan (BINCANG)") {
-          scoresMap = {
-            "1.1": 4, "1.2": 4, "1.3": 4,
-            "2.1": 4, "2.2": 4, "2.3": 3,
-            "3.1": 4, "3.2": 4, "3.3": 4,
-            "4.1": 4, "4.2": 3, "4.3": 3,
-          };
-        } else if (evaluator.tim === "Tim Penganggaran (BINCANG)") {
-          scoresMap = {
-            "1.1": 4, "1.2": 3, "1.3": 3,
-            "2.1": 3, "2.2": 3, "2.3": 4,
-            "3.1": 4, "3.2": 3, "3.3": 3,
-            "4.1": 4, "4.2": 4, "4.3": 4,
-          };
-        } else {
-          // Inspektorat
-          scoresMap = {
-            "1.1": 3, "1.2": 4, "1.3": 4,
-            "2.1": 4, "2.2": 4, "2.3": 3,
-            "3.1": 4, "3.2": 3, "3.3": 4,
-            "4.1": 3, "4.2": 4, "4.3": 4,
-          };
-        }
-      }
+      const hasSaved = Object.keys(scoresMap).length > 0;
 
       // Hitung skor dimensi dan total
       let totalSkala5 = 0;
@@ -252,10 +229,12 @@ export default function MonitoringPenilaianRabPage() {
 
       KERANGKA_EVALUASI_RAB.forEach((dim) => {
         let subSum = 0;
-        dim.subDimensi.forEach((sub) => {
-          const val = scoresMap[sub.id] || 3;
-          subSum += val * sub.bobot;
-        });
+        if (hasSaved) {
+          dim.subDimensi.forEach((sub) => {
+            const val = scoresMap[sub.id] || 0;
+            subSum += val * sub.bobot;
+          });
+        }
         skorPerDimensi[dim.id] = subSum;
         totalSkala5 += subSum * dim.bobot;
       });
@@ -268,8 +247,8 @@ export default function MonitoringPenilaianRabPage() {
         skorPerDimensi,
         totalSkala5,
         totalSkala100,
-        status: "Selesai Dinilai",
-        tglPenilaian: "08 Nov 2026",
+        status: hasSaved ? "Selesai Dinilai" : "Belum Dinilai",
+        tglPenilaian: hasSaved ? "Tersimpan" : "-",
       };
     });
   }, [selectedUnit, tahunAnggaran]);
