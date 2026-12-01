@@ -110,8 +110,30 @@ interface CatatanPenelaahanState {
 }
 
 export default function ForumPenelaahanPage() {
-  // Tahun anggaran disesuaikan dengan info tahun yang ada di Topbar (TA 2027) sesuai Panduan4
-  const tahunAnggaran = "TA 2027";
+  // Tahun anggaran disesuaikan dengan info tahun yang ada di Topbar (aksi_active_tahun)
+  const [tahunAnggaran, setTahunAnggaran] = useState<string>(() => {
+    try {
+      const saved = localStorage.getItem("aksi_active_tahun");
+      return saved ? `TA ${saved}` : "TA 2027";
+    } catch {
+      return "TA 2027";
+    }
+  });
+
+  useEffect(() => {
+    const syncTahun = () => {
+      try {
+        const saved = localStorage.getItem("aksi_active_tahun");
+        setTahunAnggaran(saved ? `TA ${saved}` : "TA 2027");
+      } catch {}
+    };
+    window.addEventListener("storage", syncTahun);
+    window.addEventListener("aksi_tahun_changed", syncTahun);
+    return () => {
+      window.removeEventListener("storage", syncTahun);
+      window.removeEventListener("aksi_tahun_changed", syncTahun);
+    };
+  }, []);
 
   // Role aktif
   const [currentUserRole] = useState<string>(() => {
