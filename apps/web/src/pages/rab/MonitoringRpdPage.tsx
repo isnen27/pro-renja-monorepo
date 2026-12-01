@@ -358,7 +358,7 @@ export default function MonitoringRpdPage() {
     rawRows.forEach((r) => {
       if (leafRowIds.has(r.id)) leafSum += Number(r.jumlah) || 0;
     });
-    return leafSum > 0 ? leafSum : 743651000;
+    return leafSum;
   }, [rawRows, leafRowIds]);
 
   const grandTotalRpd = useMemo(() => {

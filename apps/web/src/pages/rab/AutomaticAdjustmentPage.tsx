@@ -1437,7 +1437,7 @@ export default function AutomaticAdjustmentPage() {
   };
 
   const summaryStats = useMemo(() => {
-    const totalPaguAll = blokirRows.reduce((acc, r) => (r.type === "program" ? acc + r.jumlah : acc), 0) || 743651000;
+    const totalPaguAll = blokirRows.reduce((acc, r) => (r.type === "program" ? acc + r.jumlah : acc), 0);
     const totalBlokirAll = blokirRows.reduce((acc, r) => acc + (Number(r.blokir) || 0), 0);
     const countBlokirActive = blokirRows.filter((r) => r.blokir > 0).length;
 

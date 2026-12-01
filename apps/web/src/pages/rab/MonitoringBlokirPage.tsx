@@ -516,8 +516,7 @@ export default function MonitoringBlokirPage() {
 
   // Statistik Ringkasan Pagu
   const summaryStats = useMemo(() => {
-    const totalPagu = filteredRows.reduce((acc, r) => (r.type === "program" ? acc + r.jumlah : acc), 0) ||
-      (selectedUnit === "PATIH" ? 412500000 : 743651000);
+    const totalPagu = filteredRows.reduce((acc, r) => (r.type === "program" ? acc + r.jumlah : acc), 0);
     const totalBlokir = filteredRows.reduce((acc, r) => acc + (Number(r.blokir) || 0), 0);
     const countBlokirActive = filteredRows.filter((r) => r.blokir > 0).length;
 
