@@ -470,6 +470,8 @@ export default function LoginPage() {
                 <option value="2026">TA 2026</option>
                 <option value="2027">TA 2027</option>
                 <option value="2028">TA 2028</option>
+                <option value="2029">TA 2029</option>
+                <option value="2030">TA 2030</option>
               </select>
             </div>
 
