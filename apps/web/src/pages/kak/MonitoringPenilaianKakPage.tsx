@@ -628,9 +628,9 @@ export default function MonitoringPenilaianKakPage() {
 
                     {/* Sub-Dimensi */}
                     {dim.subDimensi.map((sub) => {
-                      const scoreRen = evaluationRecords[0]?.scoresMap[sub.id] || 3;
-                      const scoreAng = evaluationRecords[1]?.scoresMap[sub.id] || 3;
-                      const scoreInsp = evaluationRecords[2]?.scoresMap[sub.id] || 3;
+                      const scoreRen = evaluationRecords[0]?.scoresMap[sub.id] || 0;
+                      const scoreAng = evaluationRecords[1]?.scoresMap[sub.id] || 0;
+                      const scoreInsp = evaluationRecords[2]?.scoresMap[sub.id] || 0;
                       const avg = (scoreRen + scoreAng + scoreInsp) / 3;
                       const disparity = Math.max(scoreRen, scoreAng, scoreInsp) - Math.min(scoreRen, scoreAng, scoreInsp) >= 2;
 
@@ -981,7 +981,7 @@ export default function MonitoringPenilaianKakPage() {
                             Sub-Dimensi:
                           </span>
                           {dim.subDimensi.map((sub) => {
-                            const subVals = evaluationRecords.map((r) => r.scoresMap[sub.id] || 3);
+                            const subVals = evaluationRecords.map((r) => r.scoresMap[sub.id] || 0);
                             const avgSub = subVals.reduce((a, b) => a + b, 0) / (subVals.length || 1);
                             return (
                               <div key={sub.id} className="flex items-center justify-between text-[10px]">
