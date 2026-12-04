@@ -206,6 +206,20 @@ export default function TambahPenggunaPage() {
             </span>
           </div>
 
+          {/* Kolom Email */}
+          <div>
+            <label className="text-xs font-bold text-[var(--text)] block mb-1.5">
+              Email Dinas
+            </label>
+            <input
+              type="email"
+              placeholder="Contoh: nama@ppatk.go.id"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full text-xs px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+            />
+          </div>
+
           {/* Kolom Jabatan */}
           <div>
             <label className="text-xs font-bold text-[var(--text)] block mb-1.5">
