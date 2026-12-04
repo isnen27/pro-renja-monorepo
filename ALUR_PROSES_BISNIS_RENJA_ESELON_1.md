@@ -1,144 +1,56 @@
-# Dokumen Alur Proses Bisnis & Hak Akses Role
-## Menu Rencana Kerja (Renja) Eselon I — PPATK
+# Alur Proses Bisnis — Renja Eselon I (AKSI PPATK)
 
-Dokumen ini menjelaskan alur proses bisnis end-to-end, keterkaitan antar submenu, serta rincian hak akses dan kewajiban masing-masing **Role User** pada modul **Renja Eselon I** aplikasi Perencanaan Kerja (Pro-Renja) PPATK.
-
----
-
-## 1. Ringkasan Submenu Renja Eselon I
-
-Modul Renja Eselon I terdiri dari 4 (empat) submenu utama yang saling terintegrasi:
-
-| No | Submenu | Path Route | Deskripsi & Fungsi Utama |
-|---|---|---|---|
-| 1 | **Pilih Histori** | `/eselon1/pilih-histori` | Memilih tahapan status histori aktif (Pagu Indikatif `D00`/`D0a-D0z`, Pagu Anggaran `D01-D99`, Alokasi Anggaran `E00-E99`), melakukan migrasi data antar tahapan, dan mengelola versi revisi. |
-| 2 | **Isian Bab I** | `/eselon1/bab-1` | Menginput narasi dan tabel data Bab I (Gambaran Umum, Capaian Kinerja T-1 & T-2, Arah Kebijakan & Target T+1, serta Analisis Situasi Momentum/Tantangan). |
-| 3 | **Isian Bab II** | `/eselon1/bab-2` | Menginput narasi dan tabel data Bab II (Pengantar Program Kerja, Rincian Paket Program Kerja Lintas Unit Kerja, dan Rincian Paket Program Kerja Unit Kerja). |
-| 4 | **Monitoring Submit & Approve Data** | `/eselon1/monitoring` | Pemantauan status histori pengajuan, pengunggahan dokumen TTE, alur persetujuan (*approval workflow*) bertingkat, serta pencetakan dokumen resmi Bab I & Bab II. |
+Dokumentasi ini menjelaskan alur proses bisnis, hak akses peran (*role*), flowchart, serta keterkaitan antar submenu pada modul **Renja Eselon I** di Aplikasi AKSI PPATK sesuai implementasi kode terkini.
 
 ---
 
-## 2. Rincian Peran & Hak Akses Role User
-
-Terdapat 4 (empat) Role User yang terlibat dalam proses bisnis Renja Eselon I:
-
-### 👤 A. Role OPERATOR (Unit Kerja / Deputi)
-* **Tugas Utama**: Mengisi seluruh data usulan perencanaan kerja dan mengirimkan pengajuan ke Approver.
-* **Hak Akses & Kewajiban**:
-  1. **Menu Pilih Histori**: Bebas memilih tahapan histori aktif dan melakukan migrasi versi revisi baru.
-  2. **Menu Isian Bab I & Bab II**: Mengisi, mengubah, dan menyimpan seluruh narasi RichText, data indikator kinerja (IKP/Sasaran Program), serta paket program kerja (Lintas Unit & Unit Kerja).
-  3. **Menu Monitoring**:
-     - **Kirim Data**: Berhak mengirimkan usulan data histori ke **Approver** (`Kirim ke Approver`).
-     - **Cetak Dokumen**: Berhak mencetak/preview hasil input dokumen Bab I & Bab II.
-     - **Upload Dokumen TTE**: ❌ **Tidak Memiliki Kewajiban/Akses Upload TTE** (Fasilitas upload TTE khusus untuk role Approver).
-     - **Unduh Dokumen TTE**: 🟢 **Dapat Mengunduh Ulang (*Download*)** dokumen TTE yang telah diunggah oleh Approver.
-     - **Hapus Data**: ❌ **Tidak Dapat Menghapus Data Histori** (Tombol hapus selalu non-aktif untuk Operator).
+## 1. Ringkasan Submenu dalam Cluster Renja Eselon I
+1. **Pilih / Inisialisasi Histori (`PilihHistoriPage`)**: Memilih atau membuat histori tahapan Renja Eselon I (`D00` Pagu Indikatif, `D01` Pagu Anggaran, `E00` Alokasi Anggaran, atau revisi `A01`/`C01`) per Unit Eselon I (`SETIA`, `TEGAS`, `PENGASUH`, `ASA`) dan Tahun Anggaran (TA) aktif.
+2. **Isian Bab I — Renja Eselon I (`IsianBab1Page`)**: Menyusun narasi Gambaran Umum, Capaian Kinerja, Arah Kebijakan, Strategi, dan Target Kinerja Eselon I.
+3. **Isian Bab II — Renja Eselon I (`IsianBab2Page`)**: Menyusun program kerja prioritas dan rencana aksi lintas unit Eselon II di bawah Eselon I terkait.
+4. **Monitoring Submit & Approve (`MonitoringSubmitApprovePage`)**: Memantau status pengajuan, pencetakan, pengunggahan Tanda Tangan Elektronik (TTE) / dokumen bertanda tangan, serta persetujuan berjenjang.
+5. **Evaluasi Renja Strategis (`EvaluasiRenjaStrategisPage`)**: Penilaian kualitas dokumen Renja Eselon I oleh evaluator pada 6 dimensi strategis beserta catatan telaah.
+6. **Monitoring Penilaian Renja Eselon I (`MonitoringPenilaianRenjaPage`)**: Kompilasi nilai konsensus dari Tim Perencanaan, Tim Penganggaran, dan Inspektorat (`PEKA`), matriks perbandingan sub-dimensi, dan berita acara evaluasi.
 
 ---
 
-### 🛡️ B. Role APPROVER (Atasan Unit Kerja / Kasubbag / Kabag / Deputi)
-* **Tugas Utama**: Memeriksa kualitas data usulan, mengunggah dokumen yang telah ditandatangani secara elektronik (TTE), serta menyetujui pengajuan ke BINCANG.
-* **Hak Akses & Kewajiban**:
-  1. **Pemeriksaan Data**: Memeriksa hasil isian Bab I & Bab II yang dikirimkan oleh Operator Unit Kerja.
-  2. **Pengunggahan Dokumen TTE (Wajib)**: ⚠️ **WAJIB Mengunggah Dokumen Draft Renja Eselon I TTD Digital** (`Upload TTD *`) pada kolom AKSI sebelum dapat menyetujui pengajuan.
-  3. **Aksi Persetujuan (Approval Workflow)**:
-     - 🟢 **SETUJU**: Mengirimkan data usulan ke pihak **BINCANG** (Persyaratan dokumen TTE wajib sudah diunggah).
-     - 🔴 **TOLAK**: Mengembalikan data usulan ke **Operator** untuk dilakukan perbaikan/revisi.
-  4. **Penghapusan Data**:
-     - 🟢 **Bisa Hapus**: Dapat menghapus data histori selama status **Belum Disetujui** (`is_approved = false`).
-     - ❌ **Dilarang Hapus**: Tombol hapus **dinonaktifkan** apabila status data sudah **"Disetujui & Proses Kemenkeu"**.
-
----
-
-### 🏛️ C. Role BINCANG (Biro Perencanaan dan Keuangan)
-* **Tugas Utama**: Melakukan verifikasi akhir terhadap seluruh usulan Renja Eselon I dari seluruh Unit Kerja PPATK dan memproses ke Kementerian Keuangan.
-* **Hak Akses & Kewajiban**:
-  1. **Verifikasi Nasional**: Memantau dan memeriksa pengajuan usulan dari seluruh Deputi / Unit Kerja.
-  2. **Verifikasi Dokumen TTE**: Memeriksa keberadaan dan keabsahan dokumen TTE yang telah diunggah oleh Approver Unit Kerja.
-  3. **Unduh Dokumen TTE**: 🟢 **Dapat Mengunduh Ulang (*Download*)** dokumen TTE yang telah diunggah oleh Approver.
-  4. **Upload Dokumen TTE**: ❌ **Tidak Memiliki Akses Upload TTE** (Dokumen disuplai dari Approver).
-  5. **Persetujuan Akhir (Final Approval)**:
-     - 🟢 **SETUJU**: Mengubah status pengajuan menjadi **"Disetujui & Proses Kemenkeu"** (`is_approved = true`).
-     - 🔴 **TOLAK**: Mengembalikan data usulan ke pihak **Approver** untuk diperbaiki.
-  6. **Penghapusan Data**:
-     - 🟢 **Bisa Hapus**: Dapat menghapus data histori selama status **Belum Disetujui** (`is_approved = false`).
-     - ❌ **Dilarang Hapus**: Tombol hapus **dinonaktifkan** apabila status data sudah **"Disetujui & Proses Kemenkeu"**.
-
----
-
-### 🔑 D. Role SUPER ADMIN
-* **Tugas Utama**: Mengawasi seluruh jalannya sistem, simulasi antar role (*Role Switcher*), dan penanganan kasus khusus.
-* **Hak Akses & Kewajiban**:
-  1. Memiliki **Akses Penuh** ke seluruh submenu (Pilih Histori, Bab I, Bab II, dan Monitoring).
-  2. Dapat melakukan simulasi pengujian sebagai Operator, Approver, maupun BINCANG.
-  3. Memiliki wewenang override untuk mengunggah dokumen TTE atau mengelola histori data apabila diperlukan.
-
----
-
-## 3. Matriks Hak Akses & Fitur (Access Control Matrix)
-
-| Fitur / Aksi | Operator | Approver | BINCANG | Super Admin |
-|---|:---:|:---:|:---:|:---:|
-| Pilih & Migrasi Histori | ✅ Ya | ✅ Ya | ✅ Ya | ✅ Ya |
-| Edit Isian Bab I & Bab II | ✅ Ya | 👁️ Lihat | 👁️ Lihat | ✅ Ya |
-| Cetak / Preview Dokumen Bab I & II | ✅ Ya | ✅ Ya | ✅ Ya | ✅ Ya |
-| **Kirim Data ke Approver** | ✅ Ya | ➖ N/A | ➖ N/A | ✅ Ya |
-| **Upload Dokumen TTE Digital** | ❌ Tidak | ✅ **Wajib** | ❌ Tidak | ✅ Ya |
-| **Unduh Dokumen TTE Digital** | ✅ Ya | ✅ Ya | ✅ Ya | ✅ Ya |
-| **Setuju / Kirim ke BINCANG** | ❌ Tidak | ✅ Ya | ➖ N/A | ✅ Ya |
-| **Setuju (Proses Kemenkeu)** | ❌ Tidak | ➖ N/A | ✅ Ya | ✅ Ya |
-| **Tolak Pengajuan** | ❌ Tidak | ✅ Ke Operator | ✅ Ke Approver | ✅ Ya |
-| **Hapus Data (Belum Disetujui)** | ❌ Tidak | ✅ Ya | ✅ Ya | ✅ Ya |
-| **Hapus Data (Disetujui & Proses Kemenkeu)** | 🔒 **Disabled** | 🔒 **Disabled** | 🔒 **Disabled** | ✅ Ya |
-
----
-
-## 4. Diagram Alur Proses Bisnis (Business Process Flowchart)
+## 2. Flowchart Proses Bisnis Renja Eselon I
 
 ```mermaid
 flowchart TD
-    Start([Mulai: Tahun Anggaran Aktif]) --> Step1[Operator: Pilih Histori Active / Migrasi Tahap]
-    Step1 --> Step2[Operator: Pengisian Bab I & Bab II]
-    Step2 --> Step3[Operator: Cetak / Preview Dokumen Usulan]
-    Step3 --> Step4[Operator: Klik 'Kirim ke Approver']
-    
-    Step4 --> Step5[Approver: Review Isian Bab I & Bab II]
-    Step5 --> Decision1{Approver Setuju?}
-    
-    Decision1 -- Tidak (TOLAK) --> Step6[Status Kembali ke Operator]
-    Step6 --> Step2
-    
-    Decision1 -- Ya (SETUJU) --> Step7[Approver: Wajib Upload Dokumen Draft Renja TTD Digital]
-    Step7 --> Step8[Approver: Klik 'SETUJU' -> Kirim ke BINCANG]
-    
-    Step8 --> Step9[BINCANG: Verifikasi Dokumen TTE & Isian Renja]
-    Step9 --> Decision2{BINCANG Setuju?}
-    
-    Decision2 -- Tidak (TOLAK) --> Step10[Status Kembali ke Approver]
-    Step10 --> Step5
-    
-    Decision2 -- Ya (SETUJU) --> Step11[Status: Disetujui & Proses Kemenkeu]
-    Step11 --> Step12[Tombol Hapus Dinonaktifkan untuk Operator, Approver, & BINCANG]
-    Step12 --> End([Selesai: Usulan Diteruskan ke Kemenkeu])
+    A["1. Login & Pilih Role + TA Aktif"] --> B["2. Pilih / Buat Histori Renja Eselon I (D00/D01/E00)"]
+    B --> C["3. Pengisian Bab I & Bab II Renja Eselon I"]
+    C --> D["4. Submit ke Approver Eselon I"]
+    D --> E{"5. Persetujuan Approver Eselon I"}
+    E -- "Revisi" --> C
+    E -- "Setuju & Upload TTE" --> F["6. Evaluasi Renja Strategis (6 Dimensi)"]
+    F --> G["7. Monitoring Penilaian & Konsensus"]
+    G --> H["8. Rujukan bagi Renja Eselon II (Preview Dokumen)"]
 ```
 
 ---
 
-## 5. Alur Keterkaitan Data & Status Revisi
+## 3. Matriks Hak Akses & Proses Bisnis per Role
 
-1. **Pagu Indikatif (`D00`)**:
-   - Merupakan baseline histori awal. `D00` terkunci dan tidak dapat diubah kodenya.
-   - Jika ada penolakan dari Approver/BINCANG pada tahap Pagu Indikatif, sistem secara otomatis menambahkan varian revisi baru (`D0a`, `D0b`, `D0c`, dst.).
-2. **Pagu Anggaran (`D01` - `D99`)**:
-   - Dibuat melalui tombol **Migrasi Histori** dari tahapan Pagu Indikatif (`D00`).
-   - Melanjutkan pengisian narasi Bab I dan Bab II dengan penyesuaian angka Pagu Anggaran terbaru.
-3. **Alokasi Anggaran (`E00` - `E99`)**:
-   - Dibuat melalui migrasi dari tahapan Pagu Anggaran (`D01`).
-   - Merupakan tahap penguncian alokasi akhir sebelum ditetapkan secara definitif.
-4. **Proteksi Penghapusan Data**:
-   - Data histori yang telah mencapai status **"Disetujui & Proses Kemenkeu"** dikunci dari aksi penghapusan untuk menjaga integritas jejak audit (*audit trail*) dan konsistensi data laporan ke Kemenkeu.
+| Role | Hak Akses & Kewenangan pada Renja Eselon I |
+| :--- | :--- |
+| **Operator Eselon I** | Membuat/memilih histori, mengisi Bab I & Bab II sesuai unit Eselon I-nya, mencetak draft, dan melakukan *Submit*. |
+| **Approver Eselon I** | Melihat data unit Eselon I-nya (dan memfilter unit Eselon II di bawahnya pada Dashboard), menyetujui/mengembalikan pengajuan, serta mengunggah dokumen TTE. |
+| **Operator Eselon II / Approver Eselon II** | Tidak dapat mengubah Renja Eselon I; hanya dapat membaca hasil dokumen melalui submenu **Preview Dokumen Renja Eselon I** di cluster Renja Eselon II. |
+| **Tim Perencanaan** | Melakukan penilaian/evaluasi dokumen Renja Eselon I pada submenu **Evaluasi Renja Strategis**. |
+| **Tim Penganggaran** | Melakukan penilaian keselarasan pagu & target pada **Evaluasi Renja Strategis**. |
+| **BINCANG** | Akses penuh lintas seluruh unit Eselon I untuk memantau histori, melakukan evaluasi, dan memfinalisasi **Monitoring Penilaian**. |
+| **PEKA** | Melakukan reviu pengawasan internal (APIP) pada **Evaluasi Renja Strategis** dan memantau seluruh unit pada **Monitoring Penilaian**. |
+| **Super Admin** | Akses penuh seluruh fitur operasional, monitoring, dan administrasi. |
 
 ---
 
-*Dokumen ini dibuat secara otomatis sebagai panduan standar operasional sistem Pro-Renja Eselon I PPATK.*
+## 4. Keterkaitan Antar Submenu & Antar Cluster
 
+- **Dalam Cluster Renja Eselon I**:
+  - `Pilih Histori` mengunci konteks unit Eselon I, TA aktif, dan kode histori (`D00`/`D01`/`E00`) yang menjadi dasar penyimpanan `Isian Bab I`, `Isian Bab II`, serta status di `Monitoring Submit & Approve`.
+  - Nilai yang diinput pada `Evaluasi Renja Strategis` otomatis teragregasi pada `Monitoring Penilaian Renja Eselon I`.
+- **Antar Cluster Menu**:
+  - **Cluster Referensi**: `Isian Bab I` & `Bab II` menarik data nomenklatur Program/IKSS/IKP dari **Referensi Informasi Kinerja** serta daftar penandatangan dari **Data Pejabat**.
+  - **Cluster Renja Eselon II**: Dokumen Renja Eselon I yang telah disahkan menjadi acuan langsung pada submenu **Preview Dokumen Renja Eselon I** dan penentuan target kinerja pada **Isian Bab I–III Renja Eselon II**.
+  - **Cluster Beranda**: Status kesiapan dan nilai konsensus Renja Eselon I tampil pada **Dashboard Eksekutif**.
