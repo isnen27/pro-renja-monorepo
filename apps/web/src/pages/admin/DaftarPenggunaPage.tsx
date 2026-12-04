@@ -396,6 +396,7 @@ export default function DaftarPenggunaPage() {
                 <th className="py-3 px-3 text-center w-12">No</th>
                 <th className="py-3 px-3 w-40">NIP / NRP</th>
                 <th className="py-3 px-3">Nama Pegawai</th>
+                <th className="py-3 px-3">Email Dinas</th>
                 <th className="py-3 px-3">Jabatan</th>
                 <th className="py-3 px-3">Unit Kerja PPATK</th>
                 <th className="py-3 px-3">Peran / Hak Akses</th>
@@ -406,7 +407,7 @@ export default function DaftarPenggunaPage() {
             <tbody className="divide-y divide-[var(--border)]">
               {filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-slate-400">
+                  <td colSpan={9} className="py-8 text-center text-slate-400">
                     Tidak ada data pengguna yang sesuai dengan kriteria pencarian.
                   </td>
                 </tr>
@@ -423,15 +424,15 @@ export default function DaftarPenggunaPage() {
                       </td>
                       <td className="py-3 px-3">
                         <span className="font-bold text-[var(--text)] block">{u.nama}</span>
-                        {u.email && (
-                          <span className="text-[11px] text-[var(--text-muted)] block">{u.email}</span>
-                        )}
                         {isPejabat && (
                           <span className="inline-flex items-center gap-1 text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold mt-0.5">
                             <Award className="w-3 h-3" />
                             <span>Pejabat Penandatangan</span>
                           </span>
                         )}
+                      </td>
+                      <td className="py-3 px-3 text-[var(--text-muted)] font-mono text-[11px]">
+                        {u.email || "-"}
                       </td>
                       <td className="py-3 px-3 font-medium text-[var(--text)]">
                         {u.jabatan}
