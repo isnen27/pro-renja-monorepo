@@ -46,6 +46,7 @@ export default function TambahPenggunaPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [status, setStatus] = useState<"Online" | "Offline">("Offline");
   const [errorMsg, setErrorMsg] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<{ nip?: string; email?: string }>({});
   const [successMsg, setSuccessMsg] = useState("");
 
   // Tutup dropdown ketika klik di luar
@@ -76,6 +77,7 @@ export default function TambahPenggunaPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
+    setFieldErrors({});
 
     if (!nama.trim() || !nip.trim() || !jabatan.trim() || !password.trim()) {
       setErrorMsg("Mohon lengkapi seluruh kolom formulir wajib yang bertanda (*).");
@@ -84,16 +86,20 @@ export default function TambahPenggunaPage() {
 
     // Validasi struktur NIP / NRP (hanya angka 8-20 digit)
     if (!/^\d{8,20}$/.test(nip.trim())) {
+      const msg = "NIP / NRP harus berupa angka 8 s.d. 20 digit (tanpa huruf atau spasi).";
+      setFieldErrors({ nip: msg });
       setErrorMsg(
-        `Data tidak dapat disimpan karena terdapat isian yang tidak sesuai struktur database. Perbaiki isian 'NIP / NRP' ('${nip.trim()}'): harus berupa angka 8 s.d. 20 digit (contoh: 18 digit NIP resmi) tanpa huruf atau spasi.`
+        `Data tidak dapat disimpan karena terdapat isian yang tidak sesuai struktur database. Perbaiki isian 'NIP / NRP' ('${nip.trim()}') yang ditandai merah di bawah.`
       );
       return;
     }
 
     // Validasi struktur Email Dinas (jika diisi)
     if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      const msg = "Format Email Dinas tidak valid (contoh: nama@ppatk.go.id).";
+      setFieldErrors({ email: msg });
       setErrorMsg(
-        `Data tidak dapat disimpan karena terdapat isian yang tidak sesuai struktur database. Perbaiki isian 'Email Dinas' ('${email.trim()}'): format email tidak valid (contoh: nama@ppatk.go.id).`
+        `Data tidak dapat disimpan karena terdapat isian yang tidak sesuai struktur database. Perbaiki isian 'Email Dinas' ('${email.trim()}') yang ditandai merah di bawah.`
       );
       return;
     }
@@ -214,12 +220,25 @@ export default function TambahPenggunaPage() {
               required
               placeholder="Contoh: 198602231993031001"
               value={nip}
-              onChange={(e) => setNip(e.target.value)}
-              className="w-full text-xs font-mono px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+              onChange={(e) => {
+                setNip(e.target.value);
+                if (fieldErrors.nip) setFieldErrors((prev) => ({ ...prev, nip: undefined }));
+              }}
+              className={`w-full text-xs font-mono px-3.5 py-2.5 rounded-xl focus:outline-none transition-all ${
+                fieldErrors.nip
+                  ? "bg-red-50/50 dark:bg-red-950/20 border-2 border-red-500 ring-2 ring-red-200 dark:ring-red-900/40"
+                  : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500"
+              }`}
             />
-            <span className="text-[11px] text-[var(--text-muted)] mt-1 block">
-              Nomor Induk Pegawai 18 digit atau NRP resmi yang terdaftar di BKN/PPATK.
-            </span>
+            {fieldErrors.nip ? (
+              <span className="text-[11px] font-bold text-red-600 dark:text-red-400 mt-1 block">
+                ⚠ {fieldErrors.nip}
+              </span>
+            ) : (
+              <span className="text-[11px] text-[var(--text-muted)] mt-1 block">
+                Nomor Induk Pegawai 18 digit atau NRP resmi yang terdaftar di BKN/PPATK.
+              </span>
+            )}
           </div>
 
           {/* Kolom Email */}
@@ -231,9 +250,21 @@ export default function TambahPenggunaPage() {
               type="email"
               placeholder="Contoh: nama@ppatk.go.id"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full text-xs px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
+              }}
+              className={`w-full text-xs px-3.5 py-2.5 rounded-xl focus:outline-none transition-all ${
+                fieldErrors.email
+                  ? "bg-red-50/50 dark:bg-red-950/20 border-2 border-red-500 ring-2 ring-red-200 dark:ring-red-900/40"
+                  : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500"
+              }`}
             />
+            {fieldErrors.email && (
+              <span className="text-[11px] font-bold text-red-600 dark:text-red-400 mt-1 block">
+                ⚠ {fieldErrors.email}
+              </span>
+            )}
           </div>
 
           {/* Kolom Jabatan */}
