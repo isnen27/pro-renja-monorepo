@@ -85,6 +85,94 @@ const INITIAL_SEED_USERS = [
     nip: '198809152014022001',
     status: 'Aktif' as const,
   },
+  {
+    username: '199201102018011001',
+    email: 'adira@ppatk.go.id',
+    passwordHash: 'Bincang01',
+    namaLengkap: 'Adira',
+    jabatan: 'Analis Perencanaan Anggaran',
+    role: JSON.stringify(['Operator Eselon I', 'Operator Eselon II']),
+    unitKerja: 'BINCANG - Biro Perencanaan dan Keuangan',
+    nip: '199201102018011001',
+    status: 'Aktif' as const,
+  },
+  {
+    username: '199302152019011002',
+    email: 'reza@ppatk.go.id',
+    passwordHash: 'Bincang01',
+    namaLengkap: 'Reza',
+    jabatan: 'Analis Perencanaan Anggaran',
+    role: JSON.stringify(['Operator Eselon I', 'Operator Eselon II']),
+    unitKerja: 'BINCANG - Biro Perencanaan dan Keuangan',
+    nip: '199302152019011002',
+    status: 'Aktif' as const,
+  },
+  {
+    username: '199403202020011003',
+    email: 'ricky@ppatk.go.id',
+    passwordHash: 'Bincang01',
+    namaLengkap: 'Ricky',
+    jabatan: 'Analis Perencanaan Anggaran',
+    role: JSON.stringify(['Operator Eselon I', 'Operator Eselon II']),
+    unitKerja: 'BINCANG - Biro Perencanaan dan Keuangan',
+    nip: '199403202020011003',
+    status: 'Aktif' as const,
+  },
+  {
+    username: '199504252021011004',
+    email: 'yusron@ppatk.go.id',
+    passwordHash: 'Bincang01',
+    namaLengkap: 'Yusron',
+    jabatan: 'Analis Perencanaan Anggaran',
+    role: JSON.stringify(['Operator Eselon I', 'Operator Eselon II']),
+    unitKerja: 'BINCANG - Biro Perencanaan dan Keuangan',
+    nip: '199504252021011004',
+    status: 'Aktif' as const,
+  },
+  {
+    username: '198705102012012001',
+    email: 'nurul@ppatk.go.id',
+    passwordHash: 'Bincang01',
+    namaLengkap: 'Nurul',
+    jabatan: 'Koordinator Perencanaan & Evaluasi',
+    role: JSON.stringify(['Approver Eselon I', 'Approver Eselon II', 'Tim Perencanaan', 'Tim Penganggaran', 'BINCANG', 'PEKA']),
+    unitKerja: 'BINCANG - Biro Perencanaan dan Keuangan',
+    nip: '198705102012012001',
+    status: 'Aktif' as const,
+  },
+  {
+    username: '198806152013011002',
+    email: 'haidar@ppatk.go.id',
+    passwordHash: 'Bincang01',
+    namaLengkap: 'Haidar',
+    jabatan: 'Koordinator Penganggaran',
+    role: JSON.stringify(['Approver Eselon I', 'Approver Eselon II', 'Tim Perencanaan', 'Tim Penganggaran', 'BINCANG', 'PEKA']),
+    unitKerja: 'BINCANG - Biro Perencanaan dan Keuangan',
+    nip: '198806152013011002',
+    status: 'Aktif' as const,
+  },
+  {
+    username: '198907202014012003',
+    email: 'eka@ppatk.go.id',
+    passwordHash: 'Bincang01',
+    namaLengkap: 'Eka',
+    jabatan: 'Koordinator Penelaahan Kinerja',
+    role: JSON.stringify(['Approver Eselon I', 'Approver Eselon II', 'Tim Perencanaan', 'Tim Penganggaran', 'BINCANG', 'PEKA']),
+    unitKerja: 'BINCANG - Biro Perencanaan dan Keuangan',
+    nip: '198907202014012003',
+    status: 'Aktif' as const,
+  },
+  {
+    username: '199008252015011004',
+    email: 'khoirul@ppatk.go.id',
+    passwordHash: 'Bincang01',
+    namaLengkap: 'Khoirul',
+    jabatan: 'Auditor & Evaluator Kinerja',
+    role: JSON.stringify(['Approver Eselon I', 'Approver Eselon II', 'Tim Perencanaan', 'Tim Penganggaran', 'BINCANG', 'PEKA']),
+    unitKerja: 'PEKA - Inspektorat',
+    nip: '199008252015011004',
+    status: 'Aktif' as const,
+  },
 ];
 
 @Injectable()
@@ -95,14 +183,8 @@ export class UsersService implements OnModuleInit {
       await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS jabatan text`);
       await db.execute(sql`ALTER TABLE users ALTER COLUMN role TYPE text`);
 
-      const [{ count }] = await db
-        .select({ count: sql<number>`count(*)::int` })
-        .from(users);
-
-      if (count === 0) {
-        await db.insert(users).values(INITIAL_SEED_USERS).onConflictDoNothing();
-        console.log('✓ Seeded initial users into PostgreSQL database');
-      }
+      await db.insert(users).values(INITIAL_SEED_USERS).onConflictDoNothing();
+      console.log('✓ Synced seed users into PostgreSQL database');
     } catch (error) {
       console.error('Failed to auto-seed users table:', error);
     }
