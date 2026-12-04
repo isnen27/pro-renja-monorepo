@@ -7,8 +7,10 @@ import unitKerjaData from "./unitKerjaData.json";
 
 export interface UserAccount {
   id: string;
+  dbId?: number;
   nip: string;
   nama: string;
+  email?: string;
   jabatan: string;
   unitKerja: string;
   password: string;

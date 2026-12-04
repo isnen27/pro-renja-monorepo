@@ -35,6 +35,7 @@ export default function TambahPenggunaPage() {
 
   const [nama, setNama] = useState("");
   const [nip, setNip] = useState("");
+  const [email, setEmail] = useState("");
   const [jabatan, setJabatan] = useState("");
   const [unitKerja, setUnitKerja] = useState(DAFTAR_UNIT_KERJA_PPATK[0]?.labelLengkap || "");
   const [isUnitDropdownOpen, setIsUnitDropdownOpen] = useState(false);
@@ -106,6 +107,7 @@ export default function TambahPenggunaPage() {
       id: newId,
       nip: nip.trim(),
       nama: nama.trim(),
+      email: email.trim() || undefined,
       jabatan: jabatan.trim(),
       unitKerja: unitKerja,
       password: password,

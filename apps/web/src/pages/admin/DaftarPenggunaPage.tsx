@@ -423,6 +423,9 @@ export default function DaftarPenggunaPage() {
                       </td>
                       <td className="py-3 px-3">
                         <span className="font-bold text-[var(--text)] block">{u.nama}</span>
+                        {u.email && (
+                          <span className="text-[11px] text-[var(--text-muted)] block">{u.email}</span>
+                        )}
                         {isPejabat && (
                           <span className="inline-flex items-center gap-1 text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold mt-0.5">
                             <Award className="w-3 h-3" />

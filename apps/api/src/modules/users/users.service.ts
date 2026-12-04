@@ -6,6 +6,7 @@ import { users } from '../../database/schema.js';
 export interface UserDto {
   nip: string;
   nama: string;
+  email?: string;
   jabatan: string;
   unitKerja: string;
   password?: string;
@@ -122,6 +123,7 @@ export class UsersService implements OnModuleInit {
       dbId: row.id,
       nip: row.nip || row.username,
       nama: row.namaLengkap,
+      email: row.email,
       jabatan: row.jabatan || row.unitKerja?.split(' - ')[1] || 'Pegawai PPATK',
       unitKerja: row.unitKerja || '',
       peran,
@@ -154,7 +156,7 @@ export class UsersService implements OnModuleInit {
       .insert(users)
       .values({
         username: dto.nip,
-        email: `${emailSlug || dto.nip}@ppatk.go.id`,
+        email: dto.email?.trim() || `${emailSlug || dto.nip}@ppatk.go.id`,
         passwordHash: dto.password || 'Ppatk#2027!',
         namaLengkap: dto.nama,
         jabatan: dto.jabatan || '',
@@ -173,6 +175,7 @@ export class UsersService implements OnModuleInit {
       updatedAt: new Date(),
     };
     if (dto.nama) updateData.namaLengkap = dto.nama;
+    if (dto.email) updateData.email = dto.email;
     if (dto.jabatan !== undefined) updateData.jabatan = dto.jabatan;
     if (dto.unitKerja !== undefined) updateData.unitKerja = dto.unitKerja;
     if (dto.peran) updateData.role = JSON.stringify(dto.peran);
