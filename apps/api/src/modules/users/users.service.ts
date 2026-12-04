@@ -90,6 +90,10 @@ const INITIAL_SEED_USERS = [
 export class UsersService implements OnModuleInit {
   async onModuleInit() {
     try {
+      // Pastikan kolom jabatan tersedia & tipe kolom role adalah text (untuk multi-role)
+      await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS jabatan text`);
+      await db.execute(sql`ALTER TABLE users ALTER COLUMN role TYPE text`);
+
       const [{ count }] = await db
         .select({ count: sql<number>`count(*)::int` })
         .from(users);
@@ -118,7 +122,7 @@ export class UsersService implements OnModuleInit {
       dbId: row.id,
       nip: row.nip || row.username,
       nama: row.namaLengkap,
-      jabatan: row.unitKerja?.split(' - ')[1] || 'Pegawai PPATK',
+      jabatan: row.jabatan || row.unitKerja?.split(' - ')[1] || 'Pegawai PPATK',
       unitKerja: row.unitKerja || '',
       peran,
       status: row.status === 'Aktif' ? 'Online' : 'Offline',
@@ -153,6 +157,7 @@ export class UsersService implements OnModuleInit {
         email: `${emailSlug || dto.nip}@ppatk.go.id`,
         passwordHash: dto.password || 'Ppatk#2027!',
         namaLengkap: dto.nama,
+        jabatan: dto.jabatan || '',
         role: JSON.stringify(dto.peran || ['Operator Eselon II']),
         unitKerja: dto.unitKerja,
         nip: dto.nip,
@@ -168,6 +173,7 @@ export class UsersService implements OnModuleInit {
       updatedAt: new Date(),
     };
     if (dto.nama) updateData.namaLengkap = dto.nama;
+    if (dto.jabatan !== undefined) updateData.jabatan = dto.jabatan;
     if (dto.unitKerja !== undefined) updateData.unitKerja = dto.unitKerja;
     if (dto.peran) updateData.role = JSON.stringify(dto.peran);
     if (dto.password) updateData.passwordHash = dto.password;
@@ -212,6 +218,7 @@ export class UsersService implements OnModuleInit {
           email: `${emailSlug || u.nip.trim()}@ppatk.go.id`,
           passwordHash: u.password || 'Ppatk#2027!',
           namaLengkap: u.nama,
+          jabatan: u.jabatan || '',
           role: JSON.stringify(u.peran || ['Operator Eselon II']),
           unitKerja: u.unitKerja || '',
           nip: u.nip.trim(),

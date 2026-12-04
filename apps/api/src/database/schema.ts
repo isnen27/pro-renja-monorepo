@@ -197,6 +197,7 @@ export const users = pgTable('users', {
   email: varchar('email', { length: 100 }).notNull().unique(),
   passwordHash: text('password_hash').notNull(),
   namaLengkap: text('nama_lengkap').notNull(),
+  jabatan: text('jabatan'),
   role: text('role').notNull().default('["Operator Eselon II"]'),
   unitKerja: text('unit_kerja'),
   nip: varchar('nip', { length: 30 }),
