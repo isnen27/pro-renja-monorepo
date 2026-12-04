@@ -24,6 +24,8 @@ import {
   saveStoredUsers,
   createUserInApi,
   DAFTAR_UNIT_KERJA_PPATK,
+  DAFTAR_PERAN,
+  validateRoles,
   isPejabatJabatan,
   UserAccount
 } from "../../data/userManagementData";
@@ -62,12 +64,31 @@ export default function TambahPenggunaPage() {
     setJabatan(jbt);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [selectedRoles, setSelectedRoles] = useState<string[]>(["Operator Eselon II"]);
+
+  const toggleRole = (role: string) => {
+    setSelectedRoles((prev) =>
+      prev.includes(role) ? prev.filter((r) => r !== role) : [...prev, role]
+    );
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
 
     if (!nama.trim() || !nip.trim() || !jabatan.trim() || !password.trim()) {
       setErrorMsg("Mohon lengkapi seluruh kolom formulir wajib yang bertanda (*).");
+      return;
+    }
+
+    if (selectedRoles.length === 0) {
+      setErrorMsg("Pilih minimal satu Peran / Hak Akses untuk pengguna baru.");
+      return;
+    }
+
+    const roleCheck = validateRoles(nama.trim(), selectedRoles, nip.trim());
+    if (!roleCheck.valid) {
+      setErrorMsg(roleCheck.message || "Kombinasi peran tidak valid.");
       return;
     }
 
@@ -88,19 +109,19 @@ export default function TambahPenggunaPage() {
       jabatan: jabatan.trim(),
       unitKerja: unitKerja,
       password: password,
-      peran: ["Operator Eselon II"], // Default peran awal, peran dikelola di Hak Akses & Peran
+      peran: selectedRoles,
       status: status,
       terakhirLogin: "Baru dibuat",
     };
 
     const updated = [newUser, ...currentUsers];
     saveStoredUsers(updated);
-    void createUserInApi(newUser);
+    await createUserInApi(newUser);
 
     setSuccessMsg(`Pengguna baru '${newUser.nama}' berhasil ditambahkan ke sistem AKSI PPATK.`);
     setTimeout(() => {
       navigate("/admin/pengguna");
-    }, 1200);
+    }, 1000);
   };
 
   const isPejabat = isPejabatJabatan(jabatan);
@@ -385,14 +406,34 @@ export default function TambahPenggunaPage() {
             </div>
           </div>
 
-          {/* Informasi Pengaturan Peran */}
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-xs text-[var(--text-muted)] flex items-start gap-2.5">
-            <Shield className="w-4 h-4 text-purple-600 flex-shrink-0 mt-0.5" />
-            <div>
-              <span className="font-bold text-[var(--text)]">Pengaturan Hak Akses & Peran:</span>
-              <p className="mt-0.5 leading-relaxed">
-                Pengguna baru akan diberikan peran awal <b>Operator Eselon II</b>. Penambahan atau penyesuaian peran multi-role (seperti BINCANG, Tim Perencanaan, Approver, dll.) dapat langsung dikelola pada submenu <Link to="/admin/pengguna" className="underline font-bold text-indigo-600 dark:text-indigo-400">Daftar Pengguna & Role</Link>.
-              </p>
+          {/* Pilihan Hak Akses & Peran Pengguna */}
+          <div className="space-y-2.5">
+            <label className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
+              <Shield className="w-4 h-4 text-purple-600" />
+              <span>Hak Akses &amp; Peran Pengguna <span className="text-red-500">*</span></span>
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {DAFTAR_PERAN.map((role) => {
+                const isChecked = selectedRoles.includes(role);
+                return (
+                  <label
+                    key={role}
+                    className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-xs font-semibold cursor-pointer transition-all ${
+                      isChecked
+                        ? "bg-indigo-50/80 dark:bg-indigo-950/40 border-indigo-400 text-indigo-800 dark:text-indigo-200"
+                        : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={() => toggleRole(role)}
+                      className="rounded text-indigo-600 focus:ring-indigo-500"
+                    />
+                    <span>{role}</span>
+                  </label>
+                );
+              })}
             </div>
           </div>
 
