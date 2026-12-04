@@ -82,6 +82,22 @@ export default function TambahPenggunaPage() {
       return;
     }
 
+    // Validasi struktur NIP / NRP (hanya angka 8-20 digit)
+    if (!/^\d{8,20}$/.test(nip.trim())) {
+      setErrorMsg(
+        `Data tidak dapat disimpan karena terdapat isian yang tidak sesuai struktur database. Perbaiki isian 'NIP / NRP' ('${nip.trim()}'): harus berupa angka 8 s.d. 20 digit (contoh: 18 digit NIP resmi) tanpa huruf atau spasi.`
+      );
+      return;
+    }
+
+    // Validasi struktur Email Dinas (jika diisi)
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setErrorMsg(
+        `Data tidak dapat disimpan karena terdapat isian yang tidak sesuai struktur database. Perbaiki isian 'Email Dinas' ('${email.trim()}'): format email tidak valid (contoh: nama@ppatk.go.id).`
+      );
+      return;
+    }
+
     if (selectedRoles.length === 0) {
       setErrorMsg("Pilih minimal satu Peran / Hak Akses untuk pengguna baru.");
       return;
