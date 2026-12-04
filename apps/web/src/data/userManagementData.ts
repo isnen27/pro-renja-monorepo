@@ -319,6 +319,30 @@ export const INITIAL_USERS: UserAccount[] = [
     status: "Offline",
     terakhirLogin: "Belum pernah",
   },
+  {
+    id: "USR-18",
+    nip: "199605122022012005",
+    nama: "Akhrinda",
+    email: "akhrinda@ppatk.go.id",
+    jabatan: "Analis Perencanaan Anggaran",
+    unitKerja: "BINCANG - Biro Perencanaan dan Keuangan",
+    password: "Bincang01",
+    peran: ["Operator Eselon I", "Operator Eselon II"],
+    status: "Offline",
+    terakhirLogin: "Belum pernah",
+  },
+  {
+    id: "USR-19",
+    nip: "199109182016012006",
+    nama: "Fadya",
+    email: "fadya@ppatk.go.id",
+    jabatan: "Koordinator Perencanaan & Anggaran",
+    unitKerja: "BINCANG - Biro Perencanaan dan Keuangan",
+    password: "Bincang01",
+    peran: ["Approver Eselon I", "Approver Eselon II", "Tim Perencanaan", "Tim Penganggaran", "BINCANG", "PEKA"],
+    status: "Offline",
+    terakhirLogin: "Belum pernah",
+  },
 ];
 
 // Master Awal Notifikasi Sistem

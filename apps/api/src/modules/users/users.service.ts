@@ -173,6 +173,28 @@ const INITIAL_SEED_USERS = [
     nip: '199008252015011004',
     status: 'Aktif' as const,
   },
+  {
+    username: '199605122022012005',
+    email: 'akhrinda@ppatk.go.id',
+    passwordHash: 'Bincang01',
+    namaLengkap: 'Akhrinda',
+    jabatan: 'Analis Perencanaan Anggaran',
+    role: JSON.stringify(['Operator Eselon I', 'Operator Eselon II']),
+    unitKerja: 'BINCANG - Biro Perencanaan dan Keuangan',
+    nip: '199605122022012005',
+    status: 'Aktif' as const,
+  },
+  {
+    username: '199109182016012006',
+    email: 'fadya@ppatk.go.id',
+    passwordHash: 'Bincang01',
+    namaLengkap: 'Fadya',
+    jabatan: 'Koordinator Perencanaan & Anggaran',
+    role: JSON.stringify(['Approver Eselon I', 'Approver Eselon II', 'Tim Perencanaan', 'Tim Penganggaran', 'BINCANG', 'PEKA']),
+    unitKerja: 'BINCANG - Biro Perencanaan dan Keuangan',
+    nip: '199109182016012006',
+    status: 'Aktif' as const,
+  },
 ];
 
 @Injectable()
