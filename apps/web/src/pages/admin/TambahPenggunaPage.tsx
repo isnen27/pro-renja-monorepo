@@ -22,6 +22,7 @@ import {
 import {
   getStoredUsers,
   saveStoredUsers,
+  createUserInApi,
   DAFTAR_UNIT_KERJA_PPATK,
   isPejabatJabatan,
   UserAccount
@@ -94,6 +95,7 @@ export default function TambahPenggunaPage() {
 
     const updated = [newUser, ...currentUsers];
     saveStoredUsers(updated);
+    void createUserInApi(newUser);
 
     setSuccessMsg(`Pengguna baru '${newUser.nama}' berhasil ditambahkan ke sistem AKSI PPATK.`);
     setTimeout(() => {

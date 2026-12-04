@@ -17,7 +17,7 @@ import {
   PieChart,
   Users2,
 } from "lucide-react";
-import { getStoredUsers } from "../../data/userManagementData";
+import { getStoredUsers, loginWithApi } from "../../data/userManagementData";
 
 interface CaptchaChallenge {
   type: "math" | "sequence" | "word" | "context" | "visual";
@@ -239,11 +239,24 @@ export default function LoginPage() {
 
     setLoading(true);
 
-    setTimeout(() => {
-      const users = getStoredUsers();
-      const cleanNip = nip.trim();
+    const cleanNip = nip.trim();
+    loginWithApi(cleanNip, password).then((apiRes) => {
+      if (apiRes.user) {
+        localStorage.setItem("aksi_auth_user", JSON.stringify(apiRes.user));
+        localStorage.setItem("aksi_active_tahun", tahunAnggaran);
+        setLoading(false);
+        navigate("/pilih-role");
+        return;
+      }
 
-      // Cari user berdasarkan NIP atau nama
+      if (apiRes.error) {
+        setLoading(false);
+        setErrorMsg(apiRes.error);
+        return;
+      }
+
+      // Fallback ke data lokal bila API offline
+      const users = getStoredUsers();
       const foundUser = users.find(
         (u) =>
           u.nip.trim() === cleanNip ||
@@ -256,22 +269,17 @@ export default function LoginPage() {
         return;
       }
 
-      // Cek password
       if (foundUser.password !== password) {
         setLoading(false);
         setErrorMsg("Password yang Anda masukkan salah.");
         return;
       }
 
-      // Simpan session pengguna yang berhasil diverifikasi
       localStorage.setItem("aksi_auth_user", JSON.stringify(foundUser));
       localStorage.setItem("aksi_active_tahun", tahunAnggaran);
-
       setLoading(false);
-
-      // Alihkan ke halaman pemilihan role
       navigate("/pilih-role");
-    }, 600);
+    });
   };
 
   return (

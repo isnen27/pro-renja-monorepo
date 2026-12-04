@@ -390,3 +390,83 @@ export function getActiveUserUnitKerja(): string {
 
   return "Biro Perencanaan dan Keuangan";
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// INTEGRASI API POSTGRESQL (/users)
+// ═══════════════════════════════════════════════════════════════════════════
+const API_BASE_URL = (import.meta as any).env?.VITE_API_URL || "http://localhost:3001";
+
+export async function fetchUsersFromApi(): Promise<UserAccount[] | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/users`);
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (Array.isArray(data)) {
+      saveStoredUsers(data);
+      return data;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export async function createUserInApi(user: Omit<UserAccount, "id" | "status" | "terakhirLogin">): Promise<UserAccount | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/users`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(user),
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+export async function updateUserInApi(dbId: number, data: Partial<UserAccount>): Promise<UserAccount | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/users/${dbId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteUserInApi(dbId: number): Promise<boolean> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/users/${dbId}`, {
+      method: "DELETE",
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function loginWithApi(identifier: string, password: string): Promise<{ user?: UserAccount; error?: string }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/users/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identifier, password }),
+    });
+    if (res.ok) {
+      const user = await res.json();
+      return { user };
+    }
+    if (res.status === 401) {
+      const err = await res.json().catch(() => ({}));
+      return { error: err.message || "NIP atau Password salah." };
+    }
+    return {};
+  } catch {
+    return {};
+  }
+}

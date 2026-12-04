@@ -29,6 +29,9 @@ import {
   UserAccount,
   getStoredUsers,
   saveStoredUsers,
+  fetchUsersFromApi,
+  updateUserInApi,
+  deleteUserInApi,
   DAFTAR_UNIT_KERJA_PPATK,
   isPejabatJabatan,
   DAFTAR_PERAN,
@@ -39,6 +42,12 @@ import {
 export default function DaftarPenggunaPage() {
   const navigate = useNavigate();
   const [users, setUsers] = useState<UserAccount[]>(getStoredUsers);
+
+  useEffect(() => {
+    fetchUsersFromApi().then((apiUsers) => {
+      if (apiUsers) setUsers(apiUsers);
+    });
+  }, []);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterUnit, setFilterUnit] = useState("Semua");
   const [filterPeran, setFilterPeran] = useState("Semua");
