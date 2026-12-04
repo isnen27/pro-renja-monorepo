@@ -413,7 +413,13 @@ export default function TambahPenggunaPage() {
               <span>Hak Akses &amp; Peran Pengguna <span className="text-red-500">*</span></span>
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {DAFTAR_PERAN.map((role) => {
+              {DAFTAR_PERAN.filter((role) => {
+                if (role !== "Super Admin") return true;
+                return (
+                  nama.trim().toLowerCase() === "isnen hadi al ghozali" ||
+                  nip.trim() === "199002272012101003"
+                );
+              }).map((role) => {
                 const isChecked = selectedRoles.includes(role);
                 return (
                   <label
