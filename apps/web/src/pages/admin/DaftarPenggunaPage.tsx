@@ -30,6 +30,7 @@ import {
   getStoredUsers,
   saveStoredUsers,
   fetchUsersFromApi,
+  syncUsersToApi,
   updateUserInApi,
   deleteUserInApi,
   DAFTAR_UNIT_KERJA_PPATK,
@@ -44,8 +45,15 @@ export default function DaftarPenggunaPage() {
   const [users, setUsers] = useState<UserAccount[]>(getStoredUsers);
 
   useEffect(() => {
-    fetchUsersFromApi().then((apiUsers) => {
-      if (apiUsers) setUsers(apiUsers);
+    const localUsers = getStoredUsers();
+    syncUsersToApi(localUsers).then((syncedUsers) => {
+      if (syncedUsers) {
+        setUsers(syncedUsers);
+      } else {
+        fetchUsersFromApi().then((apiUsers) => {
+          if (apiUsers) setUsers(apiUsers);
+        });
+      }
     });
   }, []);
   const [searchQuery, setSearchQuery] = useState("");

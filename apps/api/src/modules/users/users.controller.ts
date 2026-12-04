@@ -15,6 +15,11 @@ export class UsersController {
     return this.usersService.create(dto);
   }
 
+  @Post('sync')
+  sync(@Body() body: { users: UserDto[] }) {
+    return this.usersService.syncUsers(body.users || []);
+  }
+
   @Post('login')
   login(@Body() body: { identifier: string; password: string }) {
     return this.usersService.login(body.identifier, body.password);

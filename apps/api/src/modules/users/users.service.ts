@@ -193,6 +193,36 @@ export class UsersService implements OnModuleInit {
     return { deleted: true, id };
   }
 
+  async syncUsers(localUsers: UserDto[]) {
+    if (!Array.isArray(localUsers) || localUsers.length === 0) {
+      return this.findAll();
+    }
+
+    for (const u of localUsers) {
+      if (!u.nip || !u.nama) continue;
+      const emailSlug = u.nama
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '.')
+        .replace(/^\.+|\.+$/g, '');
+
+      await db
+        .insert(users)
+        .values({
+          username: u.nip.trim(),
+          email: `${emailSlug || u.nip.trim()}@ppatk.go.id`,
+          passwordHash: u.password || 'Ppatk#2027!',
+          namaLengkap: u.nama,
+          role: JSON.stringify(u.peran || ['Operator Eselon II']),
+          unitKerja: u.unitKerja || '',
+          nip: u.nip.trim(),
+          status: u.status || 'Aktif',
+        })
+        .onConflictDoNothing();
+    }
+
+    return this.findAll();
+  }
+
   async login(identifier: string, password: string) {
     const cleanId = identifier.trim();
     const rows = await db

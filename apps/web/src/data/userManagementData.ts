@@ -411,6 +411,25 @@ export async function fetchUsersFromApi(): Promise<UserAccount[] | null> {
   }
 }
 
+export async function syncUsersToApi(localUsers: UserAccount[]): Promise<UserAccount[] | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/users/sync`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ users: localUsers }),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (Array.isArray(data)) {
+      saveStoredUsers(data);
+      return data;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export async function createUserInApi(user: Omit<UserAccount, "id" | "status" | "terakhirLogin">): Promise<UserAccount | null> {
   try {
     const res = await fetch(`${API_BASE_URL}/users`, {
