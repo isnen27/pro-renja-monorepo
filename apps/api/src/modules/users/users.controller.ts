@@ -25,6 +25,11 @@ export class UsersController {
     return this.usersService.login(body.identifier, body.password, body.deviceId);
   }
 
+  @Get(':id/sessions')
+  getSessions(@Param('id', ParseIntPipe) id: number) {
+    return this.usersService.getActiveSessionCount(id);
+  }
+
   @Patch(':id')
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: Partial<UserDto>) {
     return this.usersService.update(id, dto);

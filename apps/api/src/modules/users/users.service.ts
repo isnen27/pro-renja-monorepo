@@ -238,6 +238,12 @@ export class UsersService implements OnModuleInit {
     };
   }
 
+  getActiveSessionCount(userId: number) {
+    return {
+      activeDeviceCount: this.activeDeviceSessions.get(userId)?.size || 1,
+    };
+  }
+
   async findAll() {
     const rows = await db.select().from(users).orderBy(users.id);
     return rows.map((r) => this.mapRowToFrontend(r));

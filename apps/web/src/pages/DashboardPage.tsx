@@ -104,6 +104,7 @@ export default function DashboardPage() {
   });
 
   const [authProfile, setAuthProfile] = useState<{
+    dbId?: number;
     nama: string;
     nip: string;
     jabatan: string;
@@ -115,6 +116,7 @@ export default function DashboardPage() {
       if (authStr) {
         const u = JSON.parse(authStr);
         return {
+          dbId: u.dbId,
           nama: u.nama,
           nip: u.nip,
           jabatan: u.jabatan,
@@ -125,6 +127,24 @@ export default function DashboardPage() {
     } catch {}
     return null;
   });
+
+  // Cek jumlah perangkat aktif secara real-time dari backend
+  useEffect(() => {
+    if (!authProfile?.dbId) return;
+    const apiBase =
+      (import.meta as any).env?.VITE_API_URL ||
+      `http://${window.location.hostname}:3001`;
+    fetch(`${apiBase}/users/${authProfile.dbId}/sessions`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data.activeDeviceCount === "number") {
+          setAuthProfile((prev) =>
+            prev ? { ...prev, activeDeviceCount: data.activeDeviceCount } : prev
+          );
+        }
+      })
+      .catch(() => {});
+  }, [authProfile?.dbId]);
 
   // Unit kerja bawaan user yang login
   const userUnitKode = useMemo(() => {
