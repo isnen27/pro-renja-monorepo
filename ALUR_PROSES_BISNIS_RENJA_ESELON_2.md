@@ -54,3 +54,16 @@ flowchart TD
   - **Renja Eselon I**: `Preview Dokumen Renja Eselon I` menarik dokumen dari Eselon I pengampu unit kerja user.
   - **Referensi**: Nomenklatur Kegiatan, KRO, RO, dan Komponen diambil dari **Referensi Informasi Kinerja**.
   - **KAK/TOR & RAB**: Target RO dan pagu pada `Isian Bab III` menjadi dasar penyusunan rincian kegiatan pada **KAK/TOR** dan kalkulasi biaya pada **Isian RAB**.
+
+
+---
+
+## 5. Tabel Detail Kewenangan, Prasyarat, Input & Output per Role (Renja Eselon II)
+
+| Role | Submenu yang Dapat Dibuka | Aktivitas yang Dapat Dilakukan | Prasyarat dari Submenu Sebelumnya | Data yang Diperlukan (Input) | Data yang Dihasilkan (Output) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Operator Eselon II** | Preview Renja E1, Pilih Histori, Isian Bab I–III, Isian Lampiran, Monitoring Submit & Approve | Memilih/membuat histori unitnya, mengisi Bab I–III & Kamus RO (Lampiran), menyinkronkan target, mencetak, dan *Submit*. | `Pilih Histori` harus aktif; `Isian Lampiran` diisi agar kolom Target di `Isian Bab III` terisi. | Preview Renja E1, Referensi Informasi Kinerja, pagu & target RO unit kerja. | Dokumen Renja Eselon II (Bab I–III + Lampiran RO) berstatus *Submitted*. |
+| **Approver Eselon II** | Preview Renja E1, Pilih Histori, Monitoring Submit & Approve | Memeriksa usulan unit kerjanya, melakukan *Approve* / *Revisi*, dan mengunggah dokumen TTE. | Dokumen telah di-*Submit* oleh `Operator Eselon II`. | Dokumen Renja Eselon II yang diajukan & file TTE resmi. | Status *Approved* & dokumen Renja Eselon II bertanda tangan elektronik. |
+| **Approver Eselon I** | Preview Renja E1, Monitoring Submit & Approve (unit di bawahnya) | Memantau progres penyusunan dan persetujuan unit Eselon II di bawah Eselon I pengampunya. | Unit Eselon II telah membuat histori / mengajukan dokumen. | Data histori & status pengajuan unit Eselon II terkait. | Arahan koordinasi & pemantauan kepatuhan unit di bawahnya. |
+| **Tim Perencanaan / Tim Penganggaran** | Evaluasi Renja Eselon II, Monitoring Penilaian Renja Eselon II | Menilai 4 dimensi & 12 sub-dimensi Renja Eselon II serta memberikan catatan telaah. | Dokumen Renja Eselon II tersedia / telah disubmit. | Dokumen Renja Eselon II & indikator kinerja Referensi. | Skor evaluasi 12 sub-dimensi & catatan perbaikan. |
+| **BINCANG / PEKA / Super Admin** | Seluruh Submenu Renja Eselon II | Akses penuh lintas 16 unit Eselon II untuk monitoring, evaluasi, kompilasi matriks, dan berita acara. | Penilaian evaluator di `Evaluasi Renja Eselon II`. | Data pengajuan & skor dari 3 tim evaluator lintas unit. | Nilai konsensus gabungan, peringkat 16 unit, dan Berita Acara Evaluasi. |

@@ -54,3 +54,16 @@ flowchart TD
   - **Cluster Referensi**: `Isian Bab I` & `Bab II` menarik data nomenklatur Program/IKSS/IKP dari **Referensi Informasi Kinerja** serta daftar penandatangan dari **Data Pejabat**.
   - **Cluster Renja Eselon II**: Dokumen Renja Eselon I yang telah disahkan menjadi acuan langsung pada submenu **Preview Dokumen Renja Eselon I** dan penentuan target kinerja pada **Isian Bab I–III Renja Eselon II**.
   - **Cluster Beranda**: Status kesiapan dan nilai konsensus Renja Eselon I tampil pada **Dashboard Eksekutif**.
+
+
+---
+
+## 5. Tabel Detail Kewenangan, Prasyarat, Input & Output per Role (Renja Eselon I)
+
+| Role | Submenu yang Dapat Dibuka | Aktivitas yang Dapat Dilakukan | Prasyarat dari Submenu Sebelumnya | Data yang Diperlukan (Input) | Data yang Dihasilkan (Output) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Operator Eselon I** | Pilih Histori, Isian Bab I, Isian Bab II, Monitoring Submit & Approve | Membuat/memilih histori (`D00`/`D01`/`E00`), mengisi narasi & target Bab I–II, mencetak draft, dan melakukan *Submit*. | Login dengan unit Eselon I terkait; histori harus dipilih/dibuat di `Pilih Histori` sebelum mengisi Bab I–II. | Data Referensi Informasi Kinerja, Data Pejabat, narasi & target kinerja Eselon I. | Dokumen Histori Renja Eselon I, Draft Bab I & Bab II, status pengajuan *Submitted*. |
+| **Approver Eselon I** | Pilih Histori, Monitoring Submit & Approve | Memeriksa pengajuan unit Eselon I-nya, menyetujui (*Approve*) atau mengembalikan (*Revisi*), dan mengunggah dokumen TTE. | Dokumen telah di-*Submit* oleh `Operator Eselon I` di `Isian Bab I/II`. | Dokumen Renja Eselon I yang berstatus *Submitted* & file TTE bertanda tangan. | Status persetujuan *Approved*, dokumen Renja Eselon I resmi ber-TTE. |
+| **Operator / Approver Eselon II** | *(Tidak ada akses edit di cluster Eselon I)*; membaca via `Preview Dokumen Renja Eselon I` | Hanya membaca dokumen Renja Eselon I pengampu sebagai acuan. | Renja Eselon I telah disahkan / tersedia. | Unit kerja Eselon II pengguna & histori Eselon I pengampu. | Pemahaman sasaran strategis sebagai input penyusunan Renja Eselon II. |
+| **Tim Perencanaan / Tim Penganggaran** | Evaluasi Renja Strategis, Monitoring Penilaian | Menilai 6 dimensi strategis Renja Eselon I, memberikan skor (1–5) dan catatan penelaahan. | Dokumen Renja Eselon I tersedia / telah disubmit. | Dokumen Renja Eselon I & kerangka evaluasi 6 dimensi. | Skor evaluasi per dimensi & catatan rekomendasi perbaikan. |
+| **BINCANG / PEKA / Super Admin** | Seluruh Submenu Renja Eselon I | Akses penuh lintas unit Eselon I: memantau histori, mengevaluasi, mengompilasi matriks penilaian, dan menerbitkan berita acara. | Penilaian evaluator pada `Evaluasi Renja Strategis` untuk `Monitoring Penilaian`. | Data pengajuan & skor dari seluruh evaluator lintas Eselon I. | Nilai konsensus akhir, peringkat unit, dan Berita Acara Evaluasi Renja Eselon I. |
