@@ -238,9 +238,24 @@ export class UsersService implements OnModuleInit {
     };
   }
 
-  getActiveSessionCount(userId: number) {
+  async getActiveSessionCount(identifier: string | number) {
+    let userId: number | undefined;
+    if (typeof identifier === 'number' || /^\d+$/.test(String(identifier))) {
+      const num = Number(identifier);
+      if (this.activeDeviceSessions.has(num)) {
+        userId = num;
+      }
+    }
+    if (userId === undefined) {
+      const cleanId = String(identifier).trim();
+      const rows = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(or(eq(users.nip, cleanId), eq(users.username, cleanId)));
+      userId = rows[0]?.id;
+    }
     return {
-      activeDeviceCount: this.activeDeviceSessions.get(userId)?.size || 1,
+      activeDeviceCount: userId ? this.activeDeviceSessions.get(userId)?.size || 1 : 1,
     };
   }
 

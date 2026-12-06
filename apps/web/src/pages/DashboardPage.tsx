@@ -128,23 +128,33 @@ export default function DashboardPage() {
     return null;
   });
 
-  // Cek jumlah perangkat aktif secara real-time dari backend
+  // Cek jumlah perangkat aktif secara real-time dari backend (berdasarkan dbId atau nip)
   useEffect(() => {
-    if (!authProfile?.dbId) return;
+    const identifier = authProfile?.dbId || authProfile?.nip;
+    if (!identifier) return;
     const apiBase =
       (import.meta as any).env?.VITE_API_URL ||
       `http://${window.location.hostname}:3001`;
-    fetch(`${apiBase}/users/${authProfile.dbId}/sessions`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && typeof data.activeDeviceCount === "number") {
-          setAuthProfile((prev) =>
-            prev ? { ...prev, activeDeviceCount: data.activeDeviceCount } : prev
-          );
-        }
-      })
-      .catch(() => {});
-  }, [authProfile?.dbId]);
+
+    const checkSessions = () => {
+      fetch(`${apiBase}/users/sessions/${encodeURIComponent(String(identifier))}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data && typeof data.activeDeviceCount === "number") {
+            setAuthProfile((prev) =>
+              prev && prev.activeDeviceCount !== data.activeDeviceCount
+                ? { ...prev, activeDeviceCount: data.activeDeviceCount }
+                : prev
+            );
+          }
+        })
+        .catch(() => {});
+    };
+
+    checkSessions();
+    const timer = setInterval(checkSessions, 10000);
+    return () => clearInterval(timer);
+  }, [authProfile?.dbId, authProfile?.nip]);
 
   // Unit kerja bawaan user yang login
   const userUnitKode = useMemo(() => {

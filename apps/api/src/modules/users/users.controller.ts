@@ -25,6 +25,11 @@ export class UsersController {
     return this.usersService.login(body.identifier, body.password, body.deviceId);
   }
 
+  @Get('sessions/:identifier')
+  getSessionsByIdentifier(@Param('identifier') identifier: string) {
+    return this.usersService.getActiveSessionCount(identifier);
+  }
+
   @Get(':id/sessions')
   getSessions(@Param('id', ParseIntPipe) id: number) {
     return this.usersService.getActiveSessionCount(id);
