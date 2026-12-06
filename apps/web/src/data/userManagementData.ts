@@ -516,7 +516,9 @@ export function getActiveUserUnitKerja(): string {
 // ═══════════════════════════════════════════════════════════════════════════
 // INTEGRASI API POSTGRESQL (/users)
 // ═══════════════════════════════════════════════════════════════════════════
-const API_BASE_URL = (import.meta as any).env?.VITE_API_URL || "http://localhost:3001";
+const API_BASE_URL =
+  (import.meta as any).env?.VITE_API_URL ||
+  (typeof window !== "undefined" ? `http://${window.location.hostname}:3001` : "http://localhost:3001");
 
 export async function fetchUsersFromApi(): Promise<UserAccount[] | null> {
   try {

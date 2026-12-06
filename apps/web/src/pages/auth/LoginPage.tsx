@@ -17,7 +17,7 @@ import {
   PieChart,
   Users2,
 } from "lucide-react";
-import { getStoredUsers, loginWithApi } from "../../data/userManagementData";
+import { getStoredUsers, INITIAL_USERS, loginWithApi } from "../../data/userManagementData";
 
 interface CaptchaChallenge {
   type: "math" | "sequence" | "word" | "context" | "visual";
@@ -269,7 +269,11 @@ export default function LoginPage() {
         return;
       }
 
-      if (foundUser.password !== password) {
+      const expectedPassword =
+        foundUser.password ||
+        INITIAL_USERS.find((u) => u.nip.trim() === foundUser.nip.trim())?.password;
+
+      if (expectedPassword !== password) {
         setLoading(false);
         setErrorMsg("Password yang Anda masukkan salah.");
         return;
