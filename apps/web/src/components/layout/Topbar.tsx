@@ -178,10 +178,15 @@ export default function Topbar({ onMenuToggle, sidebarCollapsed }: TopbarProps) 
           </button>
 
           {/* Divider */}
-          <div className="h-7 w-px bg-[var(--border)] flex-shrink-0" />
+          <div className="hidden md:block h-7 w-px bg-[var(--border)] flex-shrink-0" />
 
-          {/* Area 2 Baris: Baris Atas Waktu Server, Baris Bawah Nomenklatur Unit Kerja */}
-          <div className="flex flex-col justify-center min-w-0 leading-tight">
+          {/* Judul Ringkas Mobile */}
+          <span className="md:hidden text-xs font-extrabold tracking-tight text-[var(--text)] truncate">
+            AKSI PPATK
+          </span>
+
+          {/* Area 2 Baris (Desktop): Baris Atas Waktu Server, Baris Bawah Nomenklatur Unit Kerja */}
+          <div className="hidden md:flex flex-col justify-center min-w-0 leading-tight">
             {/* Baris 1: Waktu Server */}
             <div className="flex items-center gap-2">
               <ServerClock />
