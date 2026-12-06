@@ -199,6 +199,8 @@ const INITIAL_SEED_USERS = [
 
 @Injectable()
 export class UsersService implements OnModuleInit {
+  private readonly activeDeviceSessions = new Map<number, Set<string>>();
+
   async onModuleInit() {
     try {
       // Pastikan kolom jabatan tersedia & tipe kolom role adalah text (untuk multi-role)
@@ -337,7 +339,7 @@ export class UsersService implements OnModuleInit {
     return this.findAll();
   }
 
-  async login(identifier: string, password: string) {
+  async login(identifier: string, password: string, deviceId?: string) {
     const cleanId = identifier.trim();
     const rows = await db
       .select()
@@ -364,6 +366,16 @@ export class UsersService implements OnModuleInit {
       .set({ lastLogin: new Date() })
       .where(eq(users.id, user.id));
 
-    return this.mapRowToFrontend(user);
+    const sessionKey = deviceId?.trim() || `dev-${Date.now()}`;
+    if (!this.activeDeviceSessions.has(user.id)) {
+      this.activeDeviceSessions.set(user.id, new Set());
+    }
+    this.activeDeviceSessions.get(user.id)!.add(sessionKey);
+    const activeDeviceCount = this.activeDeviceSessions.get(user.id)!.size;
+
+    return {
+      ...this.mapRowToFrontend(user),
+      activeDeviceCount,
+    };
   }
 }

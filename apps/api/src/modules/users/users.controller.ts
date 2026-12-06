@@ -21,8 +21,8 @@ export class UsersController {
   }
 
   @Post('login')
-  login(@Body() body: { identifier: string; password: string }) {
-    return this.usersService.login(body.identifier, body.password);
+  login(@Body() body: { identifier: string; password: string; deviceId?: string }) {
+    return this.usersService.login(body.identifier, body.password, body.deviceId);
   }
 
   @Patch(':id')

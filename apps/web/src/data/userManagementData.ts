@@ -593,12 +593,26 @@ export async function deleteUserInApi(dbId: number): Promise<boolean> {
   }
 }
 
-export async function loginWithApi(identifier: string, password: string): Promise<{ user?: UserAccount; error?: string }> {
+export function getOrCreateDeviceId(): string {
   try {
+    let deviceId = localStorage.getItem("aksi_device_id");
+    if (!deviceId) {
+      deviceId = `dev-${Math.random().toString(36).slice(2, 10)}-${Date.now().toString(36)}`;
+      localStorage.setItem("aksi_device_id", deviceId);
+    }
+    return deviceId;
+  } catch {
+    return `dev-${Date.now().toString(36)}`;
+  }
+}
+
+export async function loginWithApi(identifier: string, password: string): Promise<{ user?: UserAccount & { activeDeviceCount?: number }; error?: string }> {
+  try {
+    const deviceId = getOrCreateDeviceId();
     const res = await fetch(`${API_BASE_URL}/users/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ identifier, password }),
+      body: JSON.stringify({ identifier, password, deviceId }),
     });
     if (res.ok) {
       const user = await res.json();

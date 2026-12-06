@@ -108,6 +108,7 @@ export default function DashboardPage() {
     nip: string;
     jabatan: string;
     unitKerja: string;
+    activeDeviceCount?: number;
   } | null>(() => {
     try {
       const authStr = localStorage.getItem("aksi_auth_user");
@@ -118,6 +119,7 @@ export default function DashboardPage() {
           nip: u.nip,
           jabatan: u.jabatan,
           unitKerja: u.unitKerja,
+          activeDeviceCount: u.activeDeviceCount || 1,
         };
       }
     } catch {}
@@ -483,6 +485,17 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6 pb-12">
+      {/* ── INFO LOGIN MULTI-DEVICE ── */}
+      {authProfile?.activeDeviceCount && authProfile.activeDeviceCount > 1 && (
+        <div className="rounded-2xl border border-amber-300 bg-amber-50/90 dark:bg-amber-950/40 dark:border-amber-800 px-4 py-3 flex items-center gap-3 text-xs text-amber-900 dark:text-amber-200 shadow-xs">
+          <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+          <span>
+            <b>Informasi Sesi Multi-Perangkat:</b> Akun Anda saat ini terdeteksi telah login di{" "}
+            <b>{authProfile.activeDeviceCount} perangkat</b> berbeda secara bersamaan. Pastikan seluruh sesi tersebut adalah Anda.
+          </span>
+        </div>
+      )}
+
       {/* ── 1. BANNER IDENTITAS EKSEKUTIF DENGAN TEMA TERANG & BERSIH ────────────────── */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-sky-50/80 via-indigo-50/60 to-slate-50 border border-indigo-100/90 text-slate-800 p-6 md:p-8 shadow-sm dark:from-slate-900 dark:via-slate-900/95 dark:to-indigo-950/40 dark:border-slate-800 dark:text-slate-100">
         {/* Latar belakang grafis aksen cerah lembut */}
