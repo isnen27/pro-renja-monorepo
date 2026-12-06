@@ -136,8 +136,23 @@ export default function DashboardPage() {
       (import.meta as any).env?.VITE_API_URL ||
       `http://${window.location.hostname}:3001`;
 
+    const getDeviceId = () => {
+      try {
+        let id = localStorage.getItem("aksi_device_id");
+        if (!id) {
+          id = `dev-${Math.random().toString(36).slice(2, 10)}-${Date.now().toString(36)}`;
+          localStorage.setItem("aksi_device_id", id);
+        }
+        return id;
+      } catch {
+        return "";
+      }
+    };
+
     const checkSessions = () => {
-      fetch(`${apiBase}/users/sessions/${encodeURIComponent(String(identifier))}`)
+      const deviceId = getDeviceId();
+      const qs = deviceId ? `?deviceId=${encodeURIComponent(deviceId)}` : "";
+      fetch(`${apiBase}/users/sessions/${encodeURIComponent(String(identifier))}${qs}`)
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
           if (data && typeof data.activeDeviceCount === "number") {

@@ -238,7 +238,7 @@ export class UsersService implements OnModuleInit {
     };
   }
 
-  async getActiveSessionCount(identifier: string | number) {
+  async getActiveSessionCount(identifier: string | number, deviceId?: string) {
     let userId: number | undefined;
     if (typeof identifier === 'number' || /^\d+$/.test(String(identifier))) {
       const num = Number(identifier);
@@ -253,6 +253,12 @@ export class UsersService implements OnModuleInit {
         .from(users)
         .where(or(eq(users.nip, cleanId), eq(users.username, cleanId)));
       userId = rows[0]?.id;
+    }
+    if (userId && deviceId?.trim()) {
+      if (!this.activeDeviceSessions.has(userId)) {
+        this.activeDeviceSessions.set(userId, new Set());
+      }
+      this.activeDeviceSessions.get(userId)!.add(deviceId.trim());
     }
     return {
       activeDeviceCount: userId ? this.activeDeviceSessions.get(userId)?.size || 1 : 1,

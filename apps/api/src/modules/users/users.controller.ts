@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, ParseIntPipe } from '@nestjs/common';
 import { UsersService, type UserDto } from './users.service.js';
 
 @Controller('users')
@@ -26,13 +26,19 @@ export class UsersController {
   }
 
   @Get('sessions/:identifier')
-  getSessionsByIdentifier(@Param('identifier') identifier: string) {
-    return this.usersService.getActiveSessionCount(identifier);
+  getSessionsByIdentifier(
+    @Param('identifier') identifier: string,
+    @Query('deviceId') deviceId?: string,
+  ) {
+    return this.usersService.getActiveSessionCount(identifier, deviceId);
   }
 
   @Get(':id/sessions')
-  getSessions(@Param('id', ParseIntPipe) id: number) {
-    return this.usersService.getActiveSessionCount(id);
+  getSessions(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('deviceId') deviceId?: string,
+  ) {
+    return this.usersService.getActiveSessionCount(id, deviceId);
   }
 
   @Patch(':id')
