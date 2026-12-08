@@ -56,3 +56,23 @@ flowchart LR
   - **Rencana Kerja (Eselon I & II)**: Menarik struktur sasaran dan indikator dari **Referensi Informasi Kinerja**.
   - **Penganggaran & Biaya (KAK/TOR & RAB)**: Menarik tarif dari **SBM/SBK**, kode akun dari **BAS**, dan kode wilayah dari **Lokasi**.
   - **Beranda (Dashboard Eksekutif)**: Terhubung langsung dengan **Series Anggaran** dan **Asumsi Ekonomi Makro**.
+
+---
+
+## 5. Detail Tombol, Ikon, Fungsi & Hak Akses per Submenu
+
+Seluruh 11 submenu di bawah cluster **Referensi** dapat diakses oleh **semua 7 role** (`Operator Eselon I`, `Approver Eselon I`, `Operator Eselon II`, `Approver Eselon II`, `BINCANG`, `PEKA`, `Super Admin`), sedangkan **Data Pejabat** (`/referensi/pejabat`, yang berada di bawah menu *Administrasi & Pengguna*) hanya tampil di sidebar untuk **`BINCANG` & `Super Admin`**.
+
+| Submenu | Tombol / Fitur & Ikon (Lucide) | Fungsi | Role yang Dapat Mengakses |
+| :--- | :--- | :--- | :--- |
+| **Series Anggaran** (`/referensi/series-anggaran`) | 📊 `Unduh .XLSX` (`FileSpreadsheet`), ⬇️ `Unduh .CSV` (`Download`), 📋 Tab `Tabel & Pivot Data` (`Table`), 📈 Tab `Dashboard & Analisis Tren` (`PieChart`), 🔍 Search (`Search`), 🎛️ `Pilih Kolom` (`SlidersHorizontal`, `ChevronDown`, `Layers`), 🔄 `Reset Filter` (`RefreshCw`), ↕️ Sort Kolom (`ArrowUpDown`), Group Pivot, Pagination | Menganalisis tren pagu & realisasi 2020–2025, melakukan agregasi pivot (per tahun/satker/program/akun), memilih kolom tampil, dan mengekspor ke `.xlsx` / `.csv`. | Semua 7 Role |
+| **Lokasi** (`/referensi/lokasi`) | ⬇️ `Ekspor Excel` (`Download`), 🔍 Search (`Search`), 🔽 Filter Provinsi & KPPN (`Filter`), 🔄 `Reset` (`RefreshCw`), ◀️/▶️ Pagination (`ChevronLeft`, `ChevronRight`) | Mencari kode lokasi/KPPN/kabupaten/kota resmi SAKTI dan mengekspor hasil filter ke `.xlsx`. | Semua 7 Role |
+| **Asumsi Ekonomi Makro** (`/referensi/asumsi-makro`) | 📅 Select `Tahun Anggaran:` (`Calendar`) | Memilih tahun anggaran (`2027 (KEM-PPKF)`, `2026`, `2025`) untuk melihat 4 indikator ekonomi makro (informasional/read-only). | Semua 7 Role |
+| **Standar Biaya Masukan (SBM)** (`/standar-biaya/sbm`) | 🔍 Search (`Search`), Select `Semua Lampiran`, Dropdown Searchable `Semua Jenis Tabel SBM` (`ChevronDown`, `Search`), Pagination | Mencari komponen biaya & tarif PMK SBM berdasarkan Lampiran I/II dan jenis tabel. | Semua 7 Role |
+| **Standar Biaya Keluaran (SBK)** (`/standar-biaya/sbk`) | 3 Kartu/Tab Cluster (`Semua`, `SBKU`, `SBKK PPATK`), 📋/⊞ View Switcher `Tabel` (`List`) / `Kartu` (`LayoutGrid`), 🔍 Search (`Search`), Filter Kategori, Pagination | Menjelajahi 60 standar biaya keluaran (57 SBKU & 3 SBKK PPATK) dalam tampilan tabel atau kartu. | Semua 7 Role |
+| **Bagan Akun Standar (BAS)** (`/referensi/bas`) | 6 Kartu Filter Kategori Akun, 🔍 Search (`Search`), Select Kategori | Mencari kode akun 6-digit BAS beserta uraian dan aturan penggunaannya. | Semua 7 Role |
+| **Visi & Misi PPATK** (`/referensi/visi-misi`) | Breadcrumb `PPATK` (`ChevronRight`) | Halaman informasional Visi, Misi, Tujuan, dan Indikator Tujuan PPATK 2025–2029. | Semua 7 Role |
+| **Visualisasi Sasaran Kinerja** (`/referensi/visualisasi-sasaran-kinerja`) | ↗️ `Buka Tabel Informasi Kinerja (Drill-Down RO)` (`ArrowUpRight`), `↺ Reset Cabang`, Kartu Drill-Down Level 0–3 (`SS 01`, `SS 02`, Program `BE`/`WA`, Kegiatan) | Menelusuri pohon hierarki kinerja PPATK secara interaktif dari Level 0 hingga KRO & RO. | Semua 7 Role |
+| **Informasi Kinerja** (`/referensi/informasi-kinerja`) | Tab `Hierarki Sasaran & RO` / `Katalog Komponen`, `▲ Drill-Up ke Semua Program`, `Ganti ke Program BE/WA ➜`, 🔍 Search (`Search`), `Buka Semua` / `Tutup Semua`, Accordion (`ChevronUp`, `ChevronDown`), Pagination | Menelusuri tabel hierarki Sasaran, Kegiatan, KRO, RO, dan Katalog Komponen. | Semua 7 Role |
+| **Unit Kerja PPATK** (`/referensi/unit-kerja`) & **Satuan Kerja** (`/referensi/satuan-kerja`) | Breadcrumb `PPATK` (`ChevronRight`) | Halaman direktori read-only unit kerja (`Building`, `Landmark`) dan daftar satuan kerja. | Semua 7 Role |
+| **Data Pejabat** (`/referensi/pejabat`) | 👥 `Kelola Akun di Daftar Pengguna` (`Users`), Link `Daftar Pengguna & Role`, 🔍 Search (`Search`) | Menampilkan daftar pejabat struktural yang tersinkronisasi dari Manajemen Pengguna. | **Hanya `BINCANG` & `Super Admin`** |

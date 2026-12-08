@@ -67,3 +67,64 @@ flowchart TD
 | **Operator / Approver Eselon II** | *(Tidak ada akses edit di cluster Eselon I)*; membaca via `Preview Dokumen Renja Eselon I` | Hanya membaca dokumen Renja Eselon I pengampu sebagai acuan. | Renja Eselon I telah disahkan / tersedia. | Unit kerja Eselon II pengguna & histori Eselon I pengampu. | Pemahaman sasaran strategis sebagai input penyusunan Renja Eselon II. |
 | **Tim Perencanaan / Tim Penganggaran** | Evaluasi Renja Strategis, Monitoring Penilaian | Menilai 6 dimensi strategis Renja Eselon I, memberikan skor (1–5) dan catatan penelaahan. | Dokumen Renja Eselon I tersedia / telah disubmit. | Dokumen Renja Eselon I & kerangka evaluasi 6 dimensi. | Skor evaluasi per dimensi & catatan rekomendasi perbaikan. |
 | **BINCANG / PEKA / Super Admin** | Seluruh Submenu Renja Eselon I | Akses penuh lintas unit Eselon I: memantau histori, mengevaluasi, mengompilasi matriks penilaian, dan menerbitkan berita acara. | Penilaian evaluator pada `Evaluasi Renja Strategis` untuk `Monitoring Penilaian`. | Data pengajuan & skor dari seluruh evaluator lintas Eselon I. | Nilai konsensus akhir, peringkat unit, dan Berita Acara Evaluasi Renja Eselon I. |
+
+---
+
+## 6. Detail Tombol, Ikon, Fungsi & Hak Akses per Submenu
+
+Berikut adalah daftar tombol dan fitur interaktif pada setiap submenu **Renja Eselon I** beserta ikon Lucide yang digunakan dan kaitannya dengan masing-masing *role*:
+
+### 6.1 Pilih Histori (`/eselon1/pilih-histori`)
+| Tombol / Fitur | Ikon (Lucide) | Fungsi | Role yang Dapat Mengakses |
+| :--- | :--- | :--- | :--- |
+| ☁️ `Pilih file .docx / .pdf...` (`Pilih` / `Ganti`) | `UploadCloud` | Memilih dokumen Renja (`.pdf`, `.docx`, `.doc`) untuk ekstraksi otomatis ke Bab I & Bab II. | **Hanya `Super Admin`** |
+| ✨ `Jalankan Ekstraksi Dokumen` | `Sparkles` / `Loader2` | Mengirim dokumen ke endpoint ekstraksi dan membuka modal pratinjau hasil ekstraksi. | **Hanya `Super Admin`** |
+| ✅ `Terapkan & Isi Otomatis Isian Bab I & Bab II` (Modal Ekstraksi) | `CheckCircle2` | Menyimpan hasil ekstraksi ke histori aktif, Bab I, Bab II, dan monitoring. | **Hanya `Super Admin`** |
+| ☑️ Kartu Status (`Pagu Indikatif`, `Pagu Anggaran`, `Alokasi Anggaran`) | `Check` | Memilih tahap histori dan menghitung kode histori awal–tujuan. | `Operator Eselon I`, `Approver Eselon I`, `Super Admin` |
+| 📋 `Jalankan Migrasi Data` | `Copy` → `Check` | Menyalin data dari histori tahap sebelumnya (khusus `Pagu Anggaran` & `Alokasi Anggaran`). | `Operator Eselon I`, `Approver Eselon I`, `Super Admin` |
+| ❌ `BATAL` | `X` | Mereset seluruh isian form histori. | `Operator Eselon I`, `Approver Eselon I`, `Super Admin` |
+| ✅ `OK, TETAPKAN HISTORI` → `Tutup` | `CheckCircle2` | Mengaktifkan histori (`renja_e1_active_histori`) dan menambahkannya ke `renja_e1_monitoring_list`. | `Operator Eselon I`, `Approver Eselon I`, `Super Admin` |
+
+### 6.2 Isian Bab I (`/eselon1/bab-1`)
+| Tombol / Fitur | Ikon (Lucide) | Fungsi | Role yang Dapat Mengakses |
+| :--- | :--- | :--- | :--- |
+| Tab `1. Gambaran Umum`, `2. Capaian Kinerja`, `3. Arah Kebijakan, Strategi, & Target Kinerja`, `4. Analisis Situasi` | `ClipboardList`, `TrendingUp`, `Compass`, `BarChart2` | Berpindah antar 4 sub-bab isian Bab I. | `Operator Eselon I`, `Approver Eselon I`, `Super Admin` |
+| ➕ `Tambah Baris` / 🗑️ Hapus Baris | `Plus`, `Trash2` | Menambah atau menghapus baris tabel Capaian Kinerja (Tab 2) dan Target Indikator Kinerja T+1 (Tab 3). | `Operator Eselon I`, `Approver Eselon I`, `Super Admin` (disabled jika `isLocked`) |
+| Toolbar `RichTextEditor` | `Undo`, `Redo`, `Heading1`, `Heading2`, `Bold`, `Italic`, `Underline`, `Strikethrough`, `AlignLeft`/`Center`/`Right`/`Justify`, `List`, `ListOrdered`, `Link`, `RemoveFormatting` | Formatting teks kaya (WYSIWYG) pada kolom narasi Bab I. | `Operator Eselon I`, `Approver Eselon I`, `Super Admin` (disabled jika `isLocked`) |
+| 💾 `Simpan Bagian A` / `B` / `C` / `D` | `Save` / `CheckCircle2` | Menyimpan data masing-masing sub-bab ke `localStorage`. | `Operator Eselon I`, `Approver Eselon I`, `Super Admin` (disabled jika `isLocked`) |
+
+### 6.3 Isian Bab II (`/eselon1/bab-2`)
+| Tombol / Fitur | Ikon (Lucide) | Fungsi | Role yang Dapat Mengakses |
+| :--- | :--- | :--- | :--- |
+| 💾 `Simpan Bagian 1` | `Save` / `CheckCircle2` | Menyimpan narasi pengantar Program Kerja (Bagian 1). | `Operator Eselon I`, `Approver Eselon I`, `Super Admin` |
+| Radio `YA` / `TIDAK` (Program Lintas Unit) | — | Menentukan keberadaan Program Kerja Lintas Unit (memicu modal konfirmasi `TIDAK (Cache Sementara)` / `YA (Hapus Permanen)` jika diubah dari YA ke TIDAK). | `Operator Eselon I`, `Approver Eselon I`, `Super Admin` |
+| ➖ / ➕ Tombol Jumlah Paket | `Minus`, `Plus` | Mengurangi atau menambah jumlah paket program kerja (Bagian 2 & Bagian 3). | `Operator Eselon I`, `Approver Eselon I`, `Super Admin` |
+| ◀️ / ▶️ / ⏩ `Sebelum`, `Lanjut`, `Akhir` | `ChevronLeft`, `ChevronRight`, `ChevronsRight` | Berpindah antar halaman paket program kerja yang sudah terbuka. | `Operator Eselon I`, `Approver Eselon I`, `Super Admin` |
+| 💾 `Simpan dan lanjut ke Program ke-{N+1}` / `Simpan Program ke-{N}` | `Save` + `ChevronRight` / `CheckCircle2` | Menyimpan paket program kerja aktif dan membuka kunci paket berikutnya. | `Operator Eselon I`, `Approver Eselon I`, `Super Admin` |
+
+### 6.4 Monitoring Submit & Approve (`/eselon1/monitoring`)
+| Tombol / Fitur | Ikon (Lucide) | Fungsi | Role yang Dapat Mengakses |
+| :--- | :--- | :--- | :--- |
+| Filter `Seluruh Data` / `Data Belum Disetujui` / `Data Sudah Disetujui` | — | Memfilter tabel histori pengajuan berdasarkan status persetujuan. | `Operator Eselon I`, `Approver Eselon I`, `BINCANG`, `Super Admin` |
+| 🖨️ `Cetak` → `Cetak / Print PDF` | `Printer` | Membuka pratinjau cetak dokumen Renja Eselon I lengkap (Sampul, Bab I, Bab II, Blok TTD). | `Operator Eselon I`, `Approver Eselon I`, `BINCANG`, `Super Admin` |
+| 📤 `Upload TTD *` / 📄 `✓ TTD Uploaded` | `Upload`, `FileCheck` | **Approver Eselon I & Super Admin:** mengunggah/mengganti dokumen TTE. **Operator Eselon I & BINCANG:** mengunduh dokumen TTE yang sudah diunggah. | Upload: `Approver Eselon I`, `Super Admin`; Unduh: `Operator Eselon I`, `BINCANG` |
+| 🗑️ Hapus Data | `Trash2` | Menghapus data histori pengajuan. | `Super Admin` (semua); `Approver Eselon I` & `BINCANG` (selama belum *Approved*); *Disabled* untuk `Operator Eselon I` |
+| 📨 `Kirim ke Approver` | `Send` | Mengirim histori dari `Operator` ke `Approver Eselon I`. | **Hanya `Operator Eselon I`** (saat `owner === "Operator"`) |
+| ❌ `TOLAK` / ✅ `SETUJU` (Tahap Approver) | `XCircle`, `CheckCircle2` | Mengembalikan ke `Operator` atau meneruskan ke `BINCANG` (wajib TTE sudah diunggah). | **Hanya `Approver Eselon I`** (saat `owner === "Approver"`) |
+| ❌ `TOLAK` / ✅ `SETUJU` (Tahap BINCANG) | `XCircle`, `CheckCircle2` | Mengembalikan ke `Approver` atau menyetujui akhir (`Disetujui & Proses Kemenkeu`, wajib TTE & evaluasi 15/15 lengkap). | **Hanya `BINCANG` & `Super Admin`** (saat `owner === "BINCANG"`) |
+
+### 6.5 Evaluasi Renja Strategis (`/eselon1/evaluasi-strategis`)
+| Tombol / Fitur | Ikon (Lucide) | Fungsi | Role yang Dapat Mengakses |
+| :--- | :--- | :--- | :--- |
+| ◧ `Lihat Dokumen Sumber` / `Sembunyikan Dokumen` | `PanelLeftOpen`, `PanelLeftClose` | Membuka/menutup panel kiri penampil dokumen sumber Renja Eselon I. | `BINCANG`, `PEKA`, `Super Admin` |
+| ⚙️ `Setup Local AI` | `Settings2` | Mengatur endpoint, protokol (`mock`/`ollama`/`openai-compatible`), dan model Local AI Agent. | `BINCANG`, `PEKA`, `Super Admin` |
+| 🤖 `Analisis AI Agent Lokal` | `Bot` / `RefreshCw` | Menjalankan evaluasi otomatis 6 dimensi & 15 sub-dimensi beserta kutipan eviden. | `BINCANG`, `PEKA`, `Super Admin` |
+| Skor `1`–`5`, `Telusuri Dokumen`, `Sorot di Dokumen` | — | Memberi skor manual dan menyorot kata kunci bukti pada panel dokumen. | `BINCANG`, `PEKA`, `Super Admin` |
+| 💾 `Simpan Evaluasi` | `Save` | Menyimpan skor dan catatan evaluasi unit terpilih. | `BINCANG`, `PEKA`, `Super Admin` |
+
+### 6.6 Monitoring Penilaian Renja Eselon I (`/eselon1/monitoring-penilaian`)
+| Tombol / Fitur | Ikon (Lucide) | Fungsi | Role yang Dapat Mengakses |
+| :--- | :--- | :--- | :--- |
+| 👁️ `Buka Lembar Kerja Skoring` | `Eye` | Pintasan menuju `/eselon1/evaluasi-strategis`. | Semua role pengakses halaman (target menu khusus `BINCANG`, `PEKA`, `Super Admin`) |
+| Tab `Matriks Komparasi 15 Sub-Dimensi` | — | Menampilkan perbandingan skor 3 tim penilai dan deteksi disparitas $\ge 2$. | **Hanya `BINCANG`, `PEKA`, `Super Admin`** |
+| 📊 Tab `Grafik Hasil Penilaian Renja Eselon I per Unit Kerja` | `BarChart3` | Menampilkan grafik peringkat 4 Eselon I atau radar 6 dimensi per unit (`Operator`/`Approver` terkunci ke unitnya sendiri). | `Operator Eselon I`, `Approver Eselon I`, `BINCANG`, `PEKA`, `Super Admin` |
