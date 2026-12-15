@@ -157,22 +157,21 @@ export default function EvaluasiRabPage() {
       .reduce((sum, r) => sum + (Number(r.jumlah) || 0), 0);
   }, [worksheetRows]);
 
-  // Data Dokumen RAB Unit Terpilih
+  // Data Dokumen RAB Unit Terpilih (kosong secara default sampai data diinput)
   const activeDocument = useMemo(() => {
     const unitObj = unitEselon2Options.find((u) => u.kode === selectedEselon2);
-    const existingRabData = DOKUMEN_RAB_DATA[selectedEselon2];
 
     return {
       singkatan: selectedEselon2,
       nama: unitObj?.nama || selectedEselon2,
       unit: unitObj?.nama || selectedEselon2,
       kode: selectedEselon2,
-      nomorDoc: existingRabData?.nomorSurat || `RAB-${selectedEselon2}-2027`,
-      fileName: `Kertas_Kerja_RAB_${selectedEselon2}_TA2027.xlsx`,
-      tanggalSubmit: "05 Oktober 2026",
-      statusDokumen: "Dokumen Terverifikasi & Tersimpan",
-      fullText: existingRabData?.fullText || "",
-      totalPagu: totalPaguIsianRab > 0 ? totalPaguIsianRab : (existingRabData?.totalPagu || 14850000000),
+      nomorDoc: `RAB-${selectedEselon2}-2027`,
+      fileName: totalPaguIsianRab > 0 ? `Kertas_Kerja_RAB_${selectedEselon2}_TA2027.xlsx` : "-",
+      tanggalSubmit: "-",
+      statusDokumen: totalPaguIsianRab > 0 ? "Data Isian RAB Tersimpan" : "Belum Ada Dokumen",
+      fullText: "",
+      totalPagu: totalPaguIsianRab,
     };
   }, [selectedEselon2, unitEselon2Options, totalPaguIsianRab]);
 

@@ -128,18 +128,18 @@ export default function EvaluasiRenjaEselon2Page() {
   const [activeDimensiTab, setActiveDimensiTab] = useState<number>(0);
   const dimensiScrollRef = useRef<HTMLDivElement>(null);
 
-  // Data Dokumen Renja Unit Terpilih
+  // Data Dokumen Renja Unit Terpilih (kosong secara default sampai data diinput)
   const activeDocument: DokumenRenjaEselon2Item = useMemo(() => {
-    return DOKUMEN_RENJA_ESELON2_DATA[selectedEselon2] || {
+    return {
       singkatan: selectedEselon2,
       nama: unitEselon2Options.find(u => u.kode === selectedEselon2)?.nama || selectedEselon2,
       unit: selectedEselon2,
       kode: selectedEselon2,
       nomorDoc: `Renja-${selectedEselon2}-2027`,
-      fileName: `Draft_Renja_${selectedEselon2}_Signed.pdf`,
-      tanggalSubmit: "05 Oktober 2026",
-      statusDokumen: "Dokumen Terunggah Resmi",
-      fullText: "Dokumen Renja lengkap belum tersedia untuk unit kerja ini.",
+      fileName: "-",
+      tanggalSubmit: "-",
+      statusDokumen: "Belum Ada Dokumen",
+      fullText: "",
     };
   }, [selectedEselon2]);
 

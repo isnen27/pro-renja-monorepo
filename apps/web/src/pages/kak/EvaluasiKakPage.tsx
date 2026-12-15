@@ -128,18 +128,18 @@ export default function EvaluasiKakPage() {
   const [activeDimensiTab, setActiveDimensiTab] = useState<number>(0);
   const dimensiScrollRef = useRef<HTMLDivElement>(null);
 
-  // Data Dokumen KAK / TOR Unit Terpilih
+  // Data Dokumen KAK / TOR Unit Terpilih (kosong secara default sampai data diinput)
   const activeDocument: DokumenTorItem = useMemo(() => {
-    return DOKUMEN_TOR_DATA[selectedEselon2] || {
+    return {
       singkatan: selectedEselon2,
       nama: unitEselon2Options.find(u => u.kode === selectedEselon2)?.nama || selectedEselon2,
       unit: selectedEselon2,
       kode: selectedEselon2,
-      nomorDoc: `Renja-${selectedEselon2}-2027`,
-      fileName: `Draft_Renja_${selectedEselon2}_Signed.pdf`,
-      tanggalSubmit: "05 Oktober 2026",
-      statusDokumen: "Dokumen Terunggah Resmi",
-      fullText: "Dokumen KAK / TOR lengkap belum tersedia untuk unit kerja ini.",
+      nomorDoc: `KAK-${selectedEselon2}-2027`,
+      fileName: "-",
+      tanggalSubmit: "-",
+      statusDokumen: "Belum Ada Dokumen",
+      fullText: "",
     };
   }, [selectedEselon2]);
 
