@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
+import { ResizableSplitPane } from "../../components/ui/ResizableSplitPane";
 import { Link } from "react-router-dom";
 import {
   FileCheck2,
@@ -441,10 +442,11 @@ export default function EvaluasiKakPage() {
       </div>
 
       {/* ── SPLIT VIEW: DOKUMEN SUMBER & LEMBAR KERJA EVALUASI ── */}
-      <div className={`grid grid-cols-1 ${showDocPanel ? "xl:grid-cols-12" : "grid-cols-1"} gap-6 items-start`}>
-        {/* PANEL KIRI: VIEWER DOKUMEN RENJA LENGKAP UNIT KERJA */}
-        {showDocPanel && (
-          <div className={`${isDocExpanded ? "xl:col-span-8" : "xl:col-span-5"} bg-white dark:bg-slate-900 border border-[var(--border)] rounded-2xl shadow-xs overflow-hidden flex flex-col xl:sticky xl:top-6 xl:max-h-[calc(100vh-3.5rem)] transition-all duration-300`}>
+      <ResizableSplitPane
+        showLeft={showDocPanel}
+        storageKey="aksi_eval_split_kak"
+        left={
+          <div className="bg-white dark:bg-slate-900 border border-[var(--border)] rounded-2xl shadow-xs overflow-hidden flex flex-col xl:sticky xl:top-6 xl:max-h-[calc(100vh-3.5rem)]">
             {/* Header Viewer */}
             <div className="p-4 bg-slate-900 text-white flex flex-col gap-2.5 border-b border-slate-800">
               <div className="flex items-center justify-between">
@@ -608,10 +610,9 @@ export default function EvaluasiKakPage() {
               </span>
             </div>
           </div>
-        )}
-
-        {/* PANEL KANAN: LEMBAR KERJA EVALUASI RENJA STRATEGIS */}
-        <div className={`${showDocPanel ? (isDocExpanded ? "xl:col-span-4" : "xl:col-span-7") : "col-span-1"} space-y-5 transition-all duration-300`}>
+        }
+        right={
+          <div className="space-y-5">
           <div className="bg-white dark:bg-slate-900 border border-[var(--border)] rounded-2xl p-5 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
               <div>
@@ -873,7 +874,8 @@ export default function EvaluasiKakPage() {
             </div>
           </div>
         </div>
-      </div>
+        }
+      />
 
       {/* ── MODAL SETUP / EMBEDDING LOCAL AI AGENT ── */}
       {showConfigModal && (
